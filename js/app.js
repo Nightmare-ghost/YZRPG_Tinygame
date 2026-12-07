@@ -67,7 +67,10 @@
       { key: "white", side: "white", army: "女神军" },
       { key: "black", side: "black", army: "邪神军" },
       { key: "ruka", side: "white", army: "鲁卡军" },
-      { key: "chaos", side: "black", army: "卡奥斯军" }
+      { key: "chaos", side: "black", army: "卡奥斯军" },
+      { key: "heinrich", side: "white", army: "海因里希势力" },
+      { key: "sage", side: "black", army: "智者同盟" },
+      { key: "thrgod", side: "black", army: "第三神" }
     ];
     const pieces = [[6, 1], [5, 1], [4, 1], [4, 2], [3, 1], [3, 2], [2, 1], [2, 2], [1, 1]];
     const out = [];
@@ -222,6 +225,11 @@
     return SIDE_TRACK[side] || "ending4-0";
   }
 
+  function defaultOpponent(key) {
+    return ({ white: "black", black: "white", ruka: "chaos", chaos: "ruka",
+      heinrich: "thrgod", sage: "heinrich", thrgod: "sage" }[key]) || "";
+  }
+
   function setupFactionKey(game, value) {
     if (!value) return "";
     const f = YZ.factions.get(game, value);
@@ -266,7 +274,7 @@
     const opponentSides = setupFaction ? sides.filter(s => s.key !== setupFaction.key) : [];
     const enemySide = setupFaction ? (setupFaction.side === "white" ? "black" : "white") : "";
     if (setupFaction && (!setupOpponent || !opponentSides.some(s => s.key === setupOpponent))) {
-      setupOpponent = ({ white: "black", black: "white", ruka: "chaos", chaos: "ruka" }[setupFaction.key]) || (opponentSides[0] && opponentSides[0].key) || "";
+      setupOpponent = defaultOpponent(setupFaction.key) || (opponentSides[0] && opponentSides[0].key) || "";
     }
     const diffs = [
       { key: "easy", label: "轻松", note: "随便下下" },
@@ -293,7 +301,7 @@
             '<span class="setup-side-art more-art">＋</span>' +
             '<span class="setup-side-copy"><strong>更多阵营</strong><small>未来可能会更新更多阵营<br><em>——可能也不会。</em></small></span>' +
           "</div></div>" +
-        (isChess && setupFaction ? '<p class="setup-label">选择敌人 · 共 ' + opponentSides.length + ' 支（四阵营独立）</p>' +
+        (isChess && setupFaction ? '<p class="setup-label">选择敌人 · 共 ' + opponentSides.length + ' 支（七势力独立）</p>' +
           '<div class="setup-sides setup-opponents">' + opponentSides.map(s =>
             '<button class="setup-side' + (setupOpponent === s.key ? " active" : "") + '" data-opponent="' + s.key + '">' +
             '<span class="setup-side-art"><img src="' + s.art + '" alt=""></span>' +
@@ -313,7 +321,7 @@
       btn.addEventListener("click", () => {
         setupSide = btn.dataset.side;
         setupRandom = false;
-        setupOpponent = ({ white: "black", black: "white", ruka: "chaos", chaos: "ruka" }[setupSide]) || "";
+        setupOpponent = defaultOpponent(setupSide) || "";
         const picked = sides.find(s => s.key === setupSide);
         if (picked) audio.playTrack(picked.track);
         audio.sfx("select");
@@ -326,7 +334,7 @@
         if (!pick) return;
         setupSide = pick.key;
         setupRandom = true;
-        setupOpponent = ({ white: "black", black: "white", ruka: "chaos", chaos: "ruka" }[pick.key]) || "";
+        setupOpponent = defaultOpponent(pick.key) || "";
         audio.playTrack(pick.track);
         audio.sfx("select");
         renderSetup();
@@ -759,6 +767,10 @@
       else if (screen === "select" || screen === "home") setTimeout(() => showScreen("home"), 80);
     } catch (e) { /* ignore */ }
   }
+
+  window.addEventListener("storage", e => {
+    if (e.key === "yz_piece_names_v1") location.reload();
+  });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

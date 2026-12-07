@@ -69,12 +69,83 @@
     let canvas = null, ctx = null, raf = 0, last = 0;
     let stageWrap = null, bannerEl = null, resultEl = null;
     const headCache = {};
+    const STATUS_DEFS = [
+      { key: "burn", icon: "🔥", name: "灼烧", effect: "每秒损失 1 点生命", words: ["灼烧", "燃烧"] },
+      { key: "paralyze", icon: "⚡", name: "麻痹", effect: "无法移动和攻击", words: ["麻痹"] },
+      { key: "freeze", icon: "❄", name: "冻结", effect: "无法移动和攻击", words: ["冻结"] },
+      { key: "slow", icon: "🐌", name: "减速", effect: "移动速度降低", words: ["减速", "移动速度-", "移速-"] },
+      { key: "water", icon: "💧", name: "水牢", effect: "受到的伤害减半", words: ["水牢", "水球", "潮湿"] },
+      { key: "holy", icon: "✨", name: "圣痕", effect: "攻击力 -2；被暗蚀引爆时每层受 5 伤害", words: ["圣痕"] },
+      { key: "dark", icon: "🌑", name: "暗蚀", effect: "受到碰撞伤害 +2；被圣痕引爆时每层受 5 伤害", words: ["暗蚀"] },
+      { key: "zombie", icon: "🧟", name: "僵尸化", effect: "每 2 秒最大生命 -1，最多 5 层", words: ["僵尸化", "僵尸"] },
+      { key: "transform", icon: "⚙", name: "改造", effect: "移动速度 -10，伤害 +10，最多 5 层", words: ["改造"] },
+      { key: "insight", icon: "👁", name: "识破", effect: "闪避一次攻击，最多 3 层", words: ["识破"] },
+      { key: "invincible", icon: "🛡", name: "无敌", effect: "免疫伤害与碰撞", words: ["无敌", "免疫伤害"] },
+      { key: "shield", icon: "🔰", name: "减伤", effect: "受到的伤害减半", words: ["减伤", "护盾"] },
+      { key: "dodge", icon: "💨", name: "闪避", effect: "有概率完全躲避伤害", words: ["闪避"] },
+      { key: "fly", icon: "🪽", name: "飞行", effect: "不产生碰撞，仍会被弹幕命中", words: ["飞起", "飞升", "飞行"] },
+      { key: "explode", icon: "💣", name: "自爆蓄力", effect: "蓄力后造成范围伤害", words: ["自爆", "大爆炸"] },
+      { key: "wind", icon: "🌪", name: "风之精灵", effect: "攻击变为两次伤害", words: ["风之精灵", "精灵召唤·风", "风："] },
+      { key: "earth", icon: "🪨", name: "土之精灵", effect: "受到的伤害减半", words: ["土之精灵", "精灵召唤·土", "土："] },
+      { key: "waterElem", icon: "🌊", name: "水之精灵", effect: "50% 闪避伤害", words: ["水之精灵", "精灵召唤·水", "水："] },
+      { key: "fireElem", icon: "🔥", name: "火之精灵", effect: "攻击附加灼烧", words: ["火之精灵", "精灵召唤·火", "火："] },
+      { key: "stop", icon: "⏳", name: "时停", effect: "停止场上其他角色的行动", words: ["时停", "时间停止"] },
+      { key: "grudge", icon: "🌀", name: "怨念", effect: "被偷取攻击力，可被额外吸血", words: ["怨念"] },
+      { key: "momentum", icon: "👊", name: "势", effect: "魅凪蓄势，突进时造成额外伤害", words: ["蓄势"] },
+      { key: "holyShield", icon: "🌟", name: "圣光", effect: "免疫一次伤害", words: ["圣光"] },
+      { key: "poison", icon: "☠", name: "中毒", effect: "持续损失生命", words: ["中毒"] }
+    ];
+    const STATUS_OWNERS = {
+      burn: ["red-3-1", "black-6-1", "heinrich-4-1", "heinrich-3-2", "thrgod-4-1", "black-5-1"],
+      paralyze: ["red-2-2", "black-6-1", "heinrich-5-1", "black-5-1"],
+      freeze: ["black-6-1", "heinrich-5-1", "sage-6-1", "thrgod-3-1"],
+      slow: ["black-6-1", "sage-6-1", "thrgod-3-2"],
+      water: ["heinrich-2-1"],
+      holy: ["thrgod-6-1", "thrgod-4-1"],
+      dark: ["thrgod-6-1"],
+      zombie: ["thrgod-3-1"],
+      transform: ["sage-2-1"],
+      insight: ["heinrich-6-1"],
+      invincible: ["red-4-2", "black-6-2", "chaos-4-2", "thrgod-2-1", "thrgod-2-2"],
+      shield: ["black-2-1", "sage-3-2"],
+      dodge: ["heinrich-2-1", "heinrich-2-2", "heinrich-3-2"],
+      fly: ["thrgod-2-2"],
+      explode: ["thrgod-1-1"],
+      wind: ["heinrich-3-2"], earth: ["heinrich-3-2"],
+      waterElem: ["heinrich-3-2"], fireElem: ["heinrich-3-2"],
+      stop: ["ruka-4-1"],
+      grudge: ["ruka-3-1"],
+      momentum: [],
+      poison: ["ruka-3-2", "sage-6-1"],
+      holyShield: []
+    };
+    function statusesForCharacter(p) {
+      if (!p) return [];
+      return STATUS_DEFS.filter(st => (STATUS_OWNERS[st.key] || []).includes(p.key));
+    }
+    function statusWords(text) {
+      return STATUS_DEFS.filter(d => d.words.some(w => String(text || "").includes(w)));
+    }
+    function formatSkillText(text) {
+      let out = util.escapeHtml(String(text || "").replace(/\*\*/g, ""));
+      for (const d of STATUS_DEFS) {
+        for (const w of d.words) {
+          if (!w) continue;
+          out = out.split(util.escapeHtml(w)).join('<b class="ar-status">' + util.escapeHtml(w) + "</b>");
+        }
+      }
+      return out;
+    }
+    function factionLabel(p) {
+      return p.army || p.chessFaction || "其他";
+    }
 
     root.innerHTML =
       '<div class="ar-shell">' +
         '<div class="ar-head">' +
           '<div><p class="kicker">GRAND NOAH · ARENA</p><h2>格兰德诺亚竞技场</h2>' +
-          '<p class="ar-sub">从 39 位斗士里选 1v1 或 2v2 阵容，猜哪队会赢。三局两胜，开打后交给它们自己。</p></div>' +
+          '<p class="ar-sub">从 63 位斗士里选 1v1 或 2v2 阵容，猜哪队会赢。三局两胜，开打后交给它们自己。</p></div>' +
+          '<button class="ar-status-open" data-ar-status-open type="button">状态图鉴</button>' +
         '</div>' +
         '<div class="ar-setup" id="ar-setup">' +
           '<div class="ar-mode-row">' +
@@ -100,7 +171,11 @@
             '<button class="ar-guess" data-ar-guess="b" type="button">猜 B 胜</button>' +
           '</div>' +
           '<button class="btn primary ar-start" data-ar-start type="button" disabled>开始三局两胜</button>' +
-          '<div class="ar-roster" id="ar-roster"></div>' +
+          '<div class="ar-select-layout">' +
+            '<aside class="ar-select-side team-a" id="ar-select-a"></aside>' +
+            '<div class="ar-roster" id="ar-roster"></div>' +
+            '<aside class="ar-select-side right team-b" id="ar-select-b"></aside>' +
+          '</div>' +
         '</div>' +
         '<div class="ar-battle" id="ar-battle" hidden>' +
           '<div class="ar-matchbar">' +
@@ -137,6 +212,9 @@
           '</div>' +
           '<div class="ar-foot"><span>自动战斗 · 猜胜负</span><span id="ar-foot-note">30 秒后进入狂暴：双方受伤与移速翻倍。</span></div>' +
         '</div>' +
+        '<div class="ar-status-modal" id="ar-status-modal" hidden>' +
+          '<div class="ar-status-panel"><div class="ar-status-head"><div><p class="kicker">STATUS INDEX</p><h3>状态图鉴</h3></div><button data-ar-status-close type="button" aria-label="关闭">✕</button></div><div class="ar-status-table-wrap" id="ar-status-table"></div></div>' +
+        '</div>' +
       '</div>';
 
     const setupEl = root.querySelector("#ar-setup");
@@ -165,10 +243,23 @@
     }
 
     function buildRoster() {
-      rosterEl.innerHTML = roster.map(p =>
-        '<button class="ar-roster-card" type="button" data-key="' + p.key + '">' +
-        '<span class="ar-roster-head"><img src="' + headFor(p) + '" alt=""></span>' +
-        '<span class="ar-roster-name">' + util.escapeHtml(p.displayName || p.name) + "</span></button>"
+      const order = ["女神军", "邪神军", "鲁卡军", "卡奥斯军", "海因里希势力", "智者同盟", "第三神"];
+      const groups = new Map();
+      for (const p of roster) {
+        const label = factionLabel(p);
+        if (!groups.has(label)) groups.set(label, []);
+        groups.get(label).push(p);
+      }
+      const labels = [...groups.keys()].sort((a, b) => {
+        const ia = order.indexOf(a), ib = order.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+      rosterEl.innerHTML = labels.map(label =>
+        '<div class="ar-roster-group"><div class="ar-roster-faction">' + util.escapeHtml(label) + "</div>" +
+        '<div class="ar-roster-grid">' + groups.get(label).map(p =>
+          '<button class="ar-roster-card" type="button" data-key="' + p.key + '" title="' + util.escapeHtml(p.displayName || p.name) + '">' +
+          '<span class="ar-roster-head"><img src="' + headFor(p) + '" alt="' + util.escapeHtml(p.displayName || p.name) + '"></span></button>' 
+        ).join("") + "</div></div>"
       ).join("");
       rosterEl.querySelectorAll("[data-key]").forEach(btn => {
         btn.addEventListener("click", () => choosePiece(btn.dataset.key));
@@ -215,6 +306,42 @@
         '<strong class="ar-pick-name">' + util.escapeHtml(p.displayName || p.name) + "</strong>";
     }
 
+    function selectionSideHtml(side) {
+      const slots = sideSlots(side);
+      const p = pickedData(slots[0]), mate = pickedData(slots[1]);
+      const label = side === "a" ? "红队 · A" : "蓝队 · B";
+      const card = (who, tag) => {
+        if (!who) return '<div class="ar-select-empty">' + tag + ' · 未选择</div>';
+        return '<div class="ar-select-person"><div class="ar-select-art"><img src="' + (who.fullArt || headFor(who)) + '" alt=""></div>' +
+          '<div class="ar-select-copy"><small>' + tag + ' · ' + util.escapeHtml(factionLabel(who)) + '</small>' +
+          '<strong>' + util.escapeHtml(who.displayName || who.name) + '</strong></div></div>' +
+          '<p class="ar-select-skill">' + formatSkillText(who.stats.skill || "技能描述待填写") + "</p>";
+      };
+      const buffs = new Map();
+      for (const who of [p, mate]) if (who) for (const st of statusesForCharacter(who)) buffs.set(st.key, st);
+      return '<div class="ar-select-card-head"><span>' + label + '</span><b>' + slots.filter(x => state.picked[x]).length + ' 人</b></div>' +
+        card(p, slots[0].toUpperCase()) + (mate ? card(mate, slots[1].toUpperCase()) : "") +
+        '<div class="ar-select-buffs"><b>会造成的变化</b>' + ([...buffs.values()].length
+          ? [...buffs.values()].map(st => '<span class="ar-select-buff"><i>' + st.icon + '</i><strong>' + st.name + '</strong><em>' + st.effect + '</em></span>').join("")
+          : '<span class="ar-select-buff empty">暂无状态</span>') + "</div>";
+    }
+
+    function renderSelectionSides() {
+      const a = root.querySelector("#ar-select-a"), b = root.querySelector("#ar-select-b");
+      if (a) a.innerHTML = selectionSideHtml("a");
+      if (b) b.innerHTML = selectionSideHtml("b");
+    }
+
+    function statusTableHtml() {
+      const rows = STATUS_DEFS.filter(st => (STATUS_OWNERS[st.key] || []).length > 0).map(st => {
+        const owners = (STATUS_OWNERS[st.key] || []).map(key => byKey[key]).filter(Boolean);
+        const faces = owners.map(p => '<img src="' + headFor(p) + '" alt="' + util.escapeHtml(p.displayName || p.name) + '" title="' + util.escapeHtml(p.displayName || p.name) + '">').join("");
+        return '<tr><td class="ar-st-icon">' + st.icon + '</td><td><b>' + st.name + '</b></td><td>' + st.effect +
+          '</td><td><div class="ar-status-faces' + (owners.length > 5 ? " many" : "") + '">' + (faces || '<span class="muted">—</span>') + "</div></td></tr>";
+      }).filter(row => row).join("");
+      return '<table class="ar-status-table"><thead><tr><th>图标</th><th>名称</th><th>效果</th><th>能造成状态的角色</th></tr></thead><tbody>' + rows + "</tbody></table>";
+    }
+
     function updateSetup() {
       const active = activeSlots();
       if (!active.includes(state.slot)) state.slot = active[0];
@@ -234,6 +361,7 @@
       root.querySelectorAll("[data-ar-mode]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.arMode === state.mode);
       });
+      renderSelectionSides();
       const chainBtn = root.querySelector("[data-ar-chain]");
       if (chainBtn) {
         chainBtn.classList.toggle("active", state.chain);
@@ -315,6 +443,9 @@
       if (p.id === "chaos-5-1") {
         st.skill = "不存在的第四使徒——每 9 秒进入 4 秒虚化状态（透明度减半），期间不受到伤害、不被碰撞推开，但会对接触的敌人造成碰撞伤害（dot伤害除外）。";
       }
+      if (p.id === "black-5-1") {
+        st.skill = "华音的双臂——出场分为华音（50 血）与左右臂（各 30 血）；左臂高速移动并留下孢子，右臂静止发射麻痹针。藤蔓每秒将连通单位血量朝最高者 +1，华音本体阵亡后藤蔓失效。";
+      }
       if (p.id === "black-2-1") {
         st.skill = "六祖之首——交替使用「俱利伽罗的黑龙」与「阿基里斯之盾」：黑龙造成中伤害并灼烧；盾牌停在原地面向敌人，前方屏障造成碰撞伤害，持续 4 秒或被从背后击中时破裂。";
       }
@@ -334,7 +465,7 @@
         st.skill = "无能淫魔——攻击施加怨念并偷取目标 10% 攻击力；攻击已带怨念的目标时，额外偷取等量层数的生命。";
       }
       if (p.id === "red-2-2") {
-        st.skill = "小小神明的奇策——每 2 秒向敌人发射伤害 10 并麻痹的雷电；每 10 秒随机召唤 1 血米卡艾拉酱（10%）、露西菲娜酱（50%），或获得免疫一次伤害的圣光（40%）。";
+        st.skill = "小小神明的奇策——每 2 秒发射雷电；每 10 秒召唤米卡艾拉酱或露西菲娜酱，登场立即发动一次攻击后消失。";
       }
       if (p.id === "red-5-1") {
         st.attack = "none";
@@ -355,7 +486,6 @@
       return {
         slot, p, side: p.side, stats: st, immobile: p.id === "red-6-1",
         maxHp, hp: maxHp, baseMaxHp: maxHp,
-        noCollision: p.id === "red-1-1",
         x: left ? CX - 100 : CX + 100,
         y: CY + (left ? 1 : -1) * 32,
         homeX: left ? CX - 100 : CX + 100,
@@ -377,7 +507,10 @@
         phaseTimer: 0, phaseActive: false, atomCd: 0, atomMerge: 0, marchTimer: 0, marchCharge: 0, marchAngle: 0,
         chargeTotal: 0, chargeLeft: 0, crossAngle: Math.random() * Math.PI * 2, crossSize: 100, crossSize2: 112, crossCd: 0,
         smallBolt: 2, smallGift: 10, holyShield: false, fistStacks: 0, fistTimer: 0, fistDash: false, fistDamage: 0,
-        snakeShield: false, snakeShieldTimer: 0, snakeAngle: 0, snakeCd: 2.5, snakeMode: 0,
+        snakeShield: false, snakeShieldTimer: 0, snakeAngle: 0, snakeCd: 2.5, snakeMode: 0, vineTimer: 0,
+        insight: 0, dodgeChance: 0, waterDodge: 0, earthGuard: 0, fireBuff: false, windBuff: false,
+        holyMark: 0, darkMark: 0, zombie: 0, zombieTick: 0, transform: 0, newTimer: 0, newTimer2: 0,
+        elems: {}, fly: 0, dance: 0, explode: 0, breath: 0, breathAngle: 0, mergeWith: "",
         gimmickAtk: 0, idiaPhase: 0, idiaTimer: 0, idiaAngle: 0, bladeAura: 0,
         spinTimer: 0, spinAngle: 0, spinUntil: 0, spinStart: 0,
         urielBurst: p.id === "red-5-1" ? 2.5 : 0, urielLaser: p.id === "red-5-1" ? 2 : 0,
@@ -465,8 +598,13 @@
       if (f.splitDone) return;
       f.splitDone = true;
       f.maxHp = 50; f.hp = Math.min(50, f.hp);
-      f.splitKind = "left-arm";
-      spawnAlly(f, "right-arm", 50, f.x + 52, f.y + 22, { radius: 15, speed: 0, immobile: true, damage: 10, head: "img/arena/br2.png" });
+      f.splitKind = "huayin";
+      f.stats.attack = "none";
+      f.skillCd = 999; f.vineTimer = 1;
+      const left = spawnAlly(f, "left-arm", 30, f.x - 54, f.y + 24, { radius: 15, speed: 230, damage: 8, head: "img/arena/br1.png" });
+      const right = spawnAlly(f, "right-arm", 30, f.x + 54, f.y + 24, { radius: 15, speed: 0, immobile: true, damage: 8, head: "img/arena/br2.png" });
+      if (left) { left.maxHp = 50; left.p = Object.assign({}, left.p, { name: "华音左臂", displayName: "华音左臂" }); }
+      if (right) { right.maxHp = 50; right.p = Object.assign({}, right.p, { name: "华音右臂", displayName: "华音右臂" }); }
       state.effects.push({ x: f.x, y: f.y - 30, text: "华音 · 双腕分离", life: 1.2, color: "#f4d28a" });
     }
 
@@ -592,6 +730,8 @@
         if (pickedData("a2")) state.allies.push(makeTeammate(pickedData("a2"), "a"));
         if (pickedData("b2")) state.allies.push(makeTeammate(pickedData("b2"), "b"));
       }
+      for (const f of state.fighters) if (f && f.p.id === "black-5-1") splitHuayin(f);
+      for (const f of state.fighters) if (f && f.p.chessFaction && f.p.chessFaction !== "ruka" && f.p.chessFaction !== "chaos") newFactionStart(f);
       state.projectiles = [];
       state.lasers = [];
       state.traps = [];
@@ -669,7 +809,7 @@
         if (stitle && mate) stitle.textContent = "队友 · " + (mate.p.displayName || mate.p.name);
         if (stext && mate) {
           const text = String(mate.stats.skill || "").trim();
-          stext.textContent = text || "技能描述待填写";
+          stext.innerHTML = text ? formatSkillText(text) : "技能描述待填写";
           stext.classList.toggle("empty", !text);
         }
         if (pips) {
@@ -678,7 +818,7 @@
         }
         if (skill) {
           const text = String(f.stats.skill || "").trim();
-          skill.textContent = text || "技能描述待填写";
+          skill.innerHTML = text ? formatSkillText(text) : "技能描述待填写";
           skill.classList.toggle("empty", !text);
         }
       };
@@ -806,6 +946,21 @@
       }
     }
 
+    function targetHoly(t, src) {
+      if (!t || t.hp <= 0) return;
+      if (t.holyMark > 0) {
+        const n = t.holyMark * 5; t.holyMark = 0; t.hp = Math.max(0, t.hp - n);
+        state.effects.push({ x: t.x, y: t.y - t.radius - 12, text: "圣痕引爆 -" + n, life: .9, color: "#fff2a8" });
+      } else { t.darkMark = Math.min(5, (t.darkMark || 0) + 1); }
+    }
+    function targetDark(t, src) {
+      if (!t || t.hp <= 0) return;
+      if (t.darkMark > 0) {
+        const n = t.darkMark * 5; t.darkMark = 0; t.hp = Math.max(0, t.hp - n);
+        state.effects.push({ x: t.x, y: t.y - t.radius - 12, text: "暗蚀引爆 -" + n, life: .9, color: "#c9a6ff" });
+      } else { t.holyMark = Math.min(5, (t.holyMark || 0) + 1); }
+    }
+
     function damage(f, amount, color, source) {
       if (state.phase !== "fight" || !f || f.hp <= 0) return;
       if (f.permanent) return;
@@ -831,8 +986,18 @@
         state.effects.push({ x: f.x, y: f.y - f.radius - 10, text: "免疫", life: 0.7, color: "#cfc2ff" });
         return;
       }
+      if (source && f.insight > 0) {
+        f.insight--; state.effects.push({ x: f.x, y: f.y - f.radius - 10, text: "识破", life: .8, color: "#ffe66a" });
+        return;
+      }
+      const dodge = Math.max(f.dodgeChance || 0, f.waterDodge || 0);
+      if (source && dodge > 0 && Math.random() < dodge) {
+        state.effects.push({ x: f.x, y: f.y - f.radius - 10, text: "闪避", life: .7, color: "#bff7ff" });
+        return;
+      }
       onHit(source, f);
       let mult = 1;
+      if (f.earthGuard) mult *= .5;
       if (f.water > 0 || f.freeze > 0) mult *= 0.5;
       if (f.shield > 0) mult *= 0.5;
       if (f.eyeShield) {
@@ -842,6 +1007,15 @@
       if (f.p.id === "red-4-1" && Math.hypot(f.vx, f.vy) > 20) mult *= 0.5;
       const n = Math.max(1, Math.round(amount * mult * (state.overtime ? 2 : 1)));
       f.hp = Math.max(0, f.hp - n);
+      if (source && source.p.id === "heinrich-1-1") {
+        f.maxHp = Math.max(10, f.maxHp - Math.ceil(n / 2));
+        f.hp = Math.min(f.hp, f.maxHp);
+      }
+      if (source && source.fireBuff) applyStatus(f, { burn: 4 });
+      if (source && source.p.id === "thrgod-6-1") {
+        if ((source.lastMark || "") === "holy") targetDark(f, source); else targetHoly(f, source);
+        source.lastMark = (source.lastMark === "holy") ? "dark" : "holy";
+      }
       f.flash = 0.2;
       state.effects.push({ x: f.x, y: f.y - f.radius - 10, text: "-" + n, life: 0.8, color: color || "#ffd776" });
       if (f.hp <= 0) {
@@ -865,6 +1039,9 @@
       if (status.water) target.water = Math.max(target.water, status.water);
       if (status.control) target.control = Math.max(target.control, status.control);
       if (status.slow) target.slow = Math.max(target.slow, status.slow);
+      if (status.holy) target.holyMark = Math.min(5, (target.holyMark || 0) + 1);
+      if (status.dark) target.darkMark = Math.min(5, (target.darkMark || 0) + 1);
+      if (status.zombie) target.zombie = Math.min(5, (target.zombie || 0) + 1);
       if (status.reverse) {
         target.vx = -target.vx; target.vy = -target.vy;
         state.effects.push({ x: target.x, y: target.y - target.radius - 14, text: "风向反转", life: 0.9, color: "#b9f3ff" });
@@ -892,6 +1069,13 @@
       if (f.p.id === "red-4-2" && f.star <= 0) f.dmgBoost = 1;
       if (f.p.id === "red-3-2") f.hp = Math.min(f.maxHp, f.hp + 3 * dt);
       if (f.p.id === "black-1-1") f.hp = Math.min(f.maxHp, f.hp + 5 * dt);
+      if (f.zombie > 0) {
+        f.zombieTick = (f.zombieTick || 0) + dt;
+        while (f.zombieTick >= 2) {
+          f.zombieTick -= 2;
+          f.maxHp = Math.max(5, f.maxHp - 1); f.hp = Math.min(f.hp, f.maxHp);
+        }
+      }
       if (f.burn > 0) {
         f.burnTick += dt;
         while (f.burnTick >= 1) {
@@ -1202,7 +1386,7 @@
     }
 
     function chessArenaType(id) {
-      return /^(ruka|chaos)-([1-6])-/.test(id) ? Number(id.split("-")[1]) : 0;
+      return /^(ruka|chaos|heinrich|sage|thrgod)-([1-6])-/.test(id) ? Number(id.split("-")[1]) : 0;
     }
 
     function rukaAttackBonus(f) {
@@ -1211,9 +1395,74 @@
       return Math.floor(missing / 0.1 + 1e-7) * 5;
     }
 
+    function newFactionStart(f) {
+      const id = f.p.id;
+      if (id === "heinrich-1-1") { f.maxHp = 150; f.hp = 150; f.radius += 6; f.speedBoost = 2; f.stats.attack = "none"; }
+      if (id === "heinrich-2-2") { f.radius = Math.max(7, f.radius - 7); f.dodgeChance = .7; }
+      if (id === "heinrich-2-1") f.dodgeChance = .3;
+      if (id === "heinrich-4-1") { f.speedBoost = 2.4; f.stats.attack = "none"; }
+      if (id === "heinrich-4-2") { for (let i = 0; i < 2; i++) spawnAlly(f, "clay", 40, f.x - 40 + i * 80, f.y + 28, { radius: 13, speed: 150, damage: 10, head: "img/arena/heinrich-4-2.png" }); }
+      if (id === "heinrich-3-1") { f.hp = 0; f.removed = true; }
+      if (id === "sage-5-1") { f.radius += 8; f.mergeWith = "sage-4-1"; }
+      if (id === "sage-2-1") { f.radius += 4; f.mergeWith = "sage-2-2"; }
+      if (id === "sage-4-2") { for (let i = 0; i < 4; i++) { const d = spawnAlly(f, "laplaceDrone", 24, f.x, f.y, { radius: 9, speed: 0, immobile: true, head: "img/arena/sage-4-2.png" }); if (d) { d.orbitOwner = f.slot; d.orbitDist = 46 + i * 6; d.orbitAngle = i * Math.PI / 2; d.droneType = i < 2 ? "laser" : "shot"; } } }
+      if (id === "sage-1-1") { f.maxHp = 75; f.hp = 75; }
+      if (id === "thrgod-2-1") { f.immobile = true; f.homeX = f.x; f.homeY = f.y; f.stats.attack = "none"; }
+      if (id === "thrgod-5-1") { for (let i = 0; i < 4; i++) { const a = spawnAlly(f, "illusion", 80, f.x + Math.cos(i * Math.PI / 2) * 70, f.y + Math.sin(i * Math.PI / 2) * 70, { radius: 13, speed: 180, damage: 15, head: "img/arena/thrgod-5-1.png" }); if (a) a.p = Object.assign({}, a.p, { name: "影紬", displayName: "影紬" }); } f.skillCd = 999; }
+      if (id === "thrgod-1-1") { f.maxHp = 50; f.hp = 50; f.radius = Math.max(9, f.radius - 6); }
+    }
+
+    function newFactionTick(f, o, dt) {
+      const id = f.p.id;
+      if (id === "heinrich-2-1") f.hp = Math.min(f.maxHp, f.hp + 5 * dt);
+      if (id === "heinrich-4-1") {
+        f.newTimer -= dt;
+        if (f.newTimer <= 0) { f.newTimer = .55; spawnTrapAt(f, o, f.x, f.y, { damage: 3, radius: 24, delay: .05, status: { burn: 3 } }); }
+      }
+      if (id === "heinrich-3-2" && Object.keys(f.elems).length >= 4) f.hp = Math.min(f.maxHp, f.hp + 1 * dt);
+      if (id === "sage-3-2") { f.newTimer -= dt; if (f.newTimer <= 0) { f.newTimer = 6; f.hp = Math.min(f.maxHp, f.hp + 4); } }
+      if (id === "thrgod-2-1") {
+        if (f.dash > 0) f.immobile = false;
+        else if (!f.immobile) { f.immobile = true; f.homeX = f.x; f.homeY = f.y; }
+      }
+      if (id === "thrgod-2-2") {
+        if (f.fly > 0) { f.fly -= dt; f.invincible = Math.max(f.invincible, .1); f.noCollision = true; }
+        else { f.noCollision = false; }
+      }
+      if (id === "thrgod-4-1") {
+        if (f.dance > 0) { f.dance -= dt; f.hold = Math.max(f.hold, .1); }
+      }
+      if (id === "thrgod-4-2" && f.breath > 0) {
+        f.breath -= dt;
+        const range = Math.min(ARENA_R * .8, 120 + (3 - f.breath) * 110), half = (10 + (3 - f.breath) * 13) * Math.PI / 180;
+        f.breathTick = (f.breathTick || 0) + dt;
+        if (f.breathTick >= .5) {
+          f.breathTick = 0;
+          for (const b of allBodies()) if (b.slot !== f.slot && b.hp > 0) {
+            const dx = b.x - f.x, dy = b.y - f.y, d = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) - f.breathAngle;
+            const norm = Math.atan2(Math.sin(ang), Math.cos(ang));
+            if (d < range && Math.abs(norm) < half) damage(b, 1, "#ff9a5a", f);
+          }
+        }
+      }
+      if (id === "thrgod-1-1" && f.explode > 0) {
+        f.explode -= dt; f.hold = Math.max(f.hold, .1);
+        f.hp = Math.max(0, f.hp - dt); f.invincible = Math.max(f.invincible, .1);
+        if (f.explode <= 0 && state.phase === "fight") {
+          for (const b of allBodies()) if (b.slot !== f.slot && b.hp > 0 && dist(f.x, f.y, b.x, b.y) < ARENA_R / 2) damage(b, 40, "#f0d6ff", f);
+          f.hp = Math.min(f.maxHp, f.hp + 15); f.hold = 0; state.effects.push({ x: f.x, y: f.y - 30, text: "影紬大爆炸！", life: 1, color: "#f0d6ff" });
+        }
+      }
+      if (id === "thrgod-5-1") {
+        const illusions = state.allies.filter(a => a.slot === f.slot && a.kind === "illusion" && a.hp > 0);
+        for (let i = 0; i < illusions.length; i++) for (let j = i + 1; j < illusions.length; j++) if (dist(illusions[i].x, illusions[i].y, illusions[j].x, illusions[j].y) < 30) { damage(illusions[i], 2, "#d8b6ff", illusions[j]); }
+      }
+    }
+
     function updateChessGimmick(f, o, dt) {
       const id = f.p.id;
-      if (!id || (!id.startsWith("ruka-") && !id.startsWith("chaos-") && id !== "black-6-2" && id !== "red-5-1" && id !== "red-1-1" && id !== "red-2-2" && id !== "black-2-1" && id !== "black-4-1" && id !== "ruka-5-1")) return;
+      if (!id || (!id.startsWith("ruka-") && !id.startsWith("chaos-") && id !== "black-6-2" && id !== "red-5-1" && id !== "red-1-1" && id !== "red-2-2" && id !== "black-2-1" && id !== "black-4-1" && id !== "ruka-5-1" && id !== "black-5-1" && !id.startsWith("heinrich-") && !id.startsWith("sage-") && !id.startsWith("thrgod-"))) return;
+      if (id.startsWith("heinrich-") || id.startsWith("sage-") || id.startsWith("thrgod-")) newFactionTick(f, o, dt);
       if (id === "black-2-1") {
         if (f.snakeShield) {
           f.snakeShieldTimer -= dt * (f.atkRate || 1);
@@ -1269,6 +1518,16 @@
         if (f.atomCd > 0) f.atomCd = Math.max(0, f.atomCd - dt);
         if (f.atomMerge > 0) f.atomMerge = Math.max(0, f.atomMerge - dt);
       }
+      if (id === "black-5-1" && f.splitKind === "huayin" && f.hp > 0) {
+        f.vineTimer -= dt;
+        if (f.vineTimer <= 0) {
+          f.vineTimer = 1;
+          const arms = state.allies.filter(a => a.slot === f.slot && (a.kind === "left-arm" || a.kind === "right-arm") && a.hp > 0);
+          const units = [f, ...arms];
+          const top = Math.max(...units.map(u => u.hp));
+          for (const u of units) if (u.hp < top) u.hp = Math.min(top, u.maxHp, u.hp + 1);
+        }
+      }
       if (id === "red-1-1") {
         f.crossAngle = (f.crossAngle || 0) + dt * 0.72;
         f.crossSize = 88 + Math.sin((state.roundTime + 0.8) * 1.15) * 34;
@@ -1313,19 +1572,28 @@
         }
         if (f.smallGift <= 0) {
           f.smallGift = 10;
-          const roll = Math.random();
-          if (roll < 0.1) {
-            const a = spawnAlly(f, "mikaClone", 1, f.x - 28, f.y + 24, { radius: 10, speed: 150, damage: 3, head: "img/arena/wp.png" });
-            if (a) a.p = Object.assign({}, a.p, { name: "米卡艾拉酱", displayName: "米卡艾拉酱" });
-            state.effects.push({ x: f.x, y: f.y - 30, text: "召唤米卡艾拉酱", life: 1, color: "#ffe6a0" });
-          } else if (roll < 0.6) {
-            const a = spawnAlly(f, "luciClone", 1, f.x + 28, f.y + 24, { radius: 10, speed: 150, damage: 3, head: "img/arena/wh2.png" });
-            if (a) a.p = Object.assign({}, a.p, { name: "露西菲娜酱", displayName: "露西菲娜酱" });
-            state.effects.push({ x: f.x, y: f.y - 30, text: "召唤露西菲娜酱", life: 1, color: "#d8ecff" });
-          } else {
-            f.holyShield = true;
-            state.effects.push({ x: f.x, y: f.y - 30, text: "圣光庇护", life: 1, color: "#fff8c8" });
+          const target = nearestEnemyBody(f.slot, f.x, f.y);
+          const mika = Math.random() < 0.5;
+          const a = spawnAlly(f, mika ? "mikaClone" : "luciClone", 1, f.x + (mika ? -28 : 28), f.y + 24,
+            { radius: 10, speed: 150, damage: 3, head: mika ? "img/arena/wp.png" : "img/arena/wh2.png" });
+          if (a) a.p = Object.assign({}, a.p, { name: mika ? "米卡艾拉酱" : "露西菲娜酱", displayName: mika ? "米卡艾拉酱" : "露西菲娜酱" });
+          if (target) {
+            if (mika) {
+              // 米卡艾拉酱：冲锋一次
+              const ang = Math.atan2(target.y - a.y, target.x - a.x);
+              a.vx = Math.cos(ang) * 760; a.vy = Math.sin(ang) * 760;
+              a.dash = .3; a.dashHit = false;
+              damage(target, 14, "#fff0a0", f);
+              state.effects.push({ x: target.x, y: target.y - 28, text: "米卡艾拉酱·冲锋", life: .9, color: "#ffe6a0" });
+            } else {
+              // 露西菲娜酱：璀璨明星撞击
+              damage(target, 10, "#ffd6ff", f);
+              applyStatus(target, { burn: 3 });
+              state.effects.push({ x: target.x, y: target.y - 28, text: "露西菲娜酱·明星", life: .9, color: "#ffd6ff" });
+            }
           }
+          if (a) damage(a, 999, "#fff0a0", null);
+          state.effects.push({ x: f.x, y: f.y - 30, text: "召唤即发动技能", life: 1, color: "#ffe6a0" });
         }
       }
       if (id === "red-5-1") {
@@ -1476,7 +1744,138 @@
       }
     }
 
+    function newFactionCast(f, o, id, dmg) {
+      const fx = (text, color) => state.effects.push({ x: f.x, y: f.y - f.radius - 18, text, life: .9, color: color || "#ffe27a" });
+      const set = cd => { f.skillCd = cd; };
+      if (id === "heinrich-6-1") { f.insight = Math.min(3, (f.insight || 0) + 1); fx("识破 +1", "#ffe66a"); set(10); return true; }
+      if (id === "heinrich-5-1") {
+        const sts = [{ freeze: 1.2, color: "#9fe8ff" }, { burn: 4, color: "#ff9a5a" }, { paralyze: 1.2, color: "#ffe66a" }];
+        for (let k = 0; k < 2; k++) {
+          const st = sts[Math.floor(Math.random() * sts.length)];
+          const sk = Object.keys(st).find(k => k !== "color");
+          spawnShots(f, o, { count: 4, aim: "four", damage: Math.max(2, Math.round(dmg * .55)), speed: 300, shape: "magic", r: 10, range: 620, status: { [sk]: st[sk] }, color: st.color, noSpread: true });
+        }
+        fx("魔导师游戏", "#e7b8ff"); set(8); return true;
+      }
+      if (id === "heinrich-3-1") { f.hp = 0; fx("伪装解除", "#c7b6ff"); set(999); return true; }
+      if (id === "heinrich-3-2") {
+        const all = ["wind", "earth", "water", "fire"], names = { wind: "风", earth: "土", water: "水", fire: "火" };
+        const missing = all.filter(e => !f.elems[e]);
+        if (missing.length) {
+          const e = missing[Math.floor(Math.random() * missing.length)];
+          f.elems[e] = true;
+          if (e === "wind") { f.windBuff = true; f.atkRate = (f.atkRate || 1) * 1.25; }
+          if (e === "earth") f.earthGuard = 1;
+          if (e === "water") f.waterDodge = .5;
+          if (e === "fire") f.fireBuff = true;
+          fx("精灵召唤·" + names[e], { wind: "#8dff9e", earth: "#d5a46a", water: "#8fd7ff", fire: "#ff9a6a" }[e]);
+        } else { f.hp = Math.min(f.maxHp, f.hp + 10); fx("四精灵共鸣 +10", "#fff0a0"); }
+        set(10); return true;
+      }
+      if (id === "heinrich-2-1") {
+        spawnShots(f, o, { count: 1, aim: "current", damage: Math.max(3, Math.round(dmg * .8)), speed: 300, shape: "water", r: 12, range: 600, status: { water: 2 } });
+        set(3.2); return true;
+      }
+      if (id === "heinrich-2-2") {
+        for (let i = 0; i < 6; i++) {
+          const a = Math.atan2(o.y - f.y, o.x - f.x) + (i - 2.5) * .16;
+          state.projectiles.push({ x: f.x, y: f.y, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, r: 7, shape: "wind", life: 1.3, traveled: 0, range: 540, owner: f.slot, target: o.slot, damage: Math.max(2, Math.round(dmg * .35)), status: { reverse: true }, special: "none", bounces: 0, color: "#b9ffd1", arm: .05, age: 0, src: f });
+        }
+        set(3.6); return true;
+      }
+      if (id === "heinrich-4-1") {
+        for (let i = 0; i < 3; i++) spawnTrapAt(f, o, f.x + (Math.random() - .5) * 80, f.y + (Math.random() - .5) * 80, { damage: 4, radius: 30, delay: .1, status: { burn: 4 } });
+        set(2.8); return true;
+      }
+      if (id === "heinrich-4-2") {
+        spawnAlly(f, "clay", 40, f.x - 36, f.y + 26, { radius: 13, speed: 150, damage: 10, head: "img/arena/heinrich-4-2.png" });
+        set(10); fx("召唤土偶", "#d5a46a"); return true;
+      }
+      if (id === "heinrich-1-1") { f.skillCd = 999; return true; }
+      if (id === "sage-6-1") {
+        const sts = [{ burn: 4 }, { slow: 3 }, { paralyze: 1.2 }, { freeze: 1.2 }];
+        const st = sts[Math.floor(Math.random() * sts.length)];
+        spawnTrapAt(f, o, o.x, o.y, { damage: Math.max(3, Math.round(dmg * .7)), radius: 58, delay: .5, status: st });
+        if (Math.hypot(f.x - o.x, f.y - o.y) < 58) { f.hp = Math.min(f.maxHp, f.hp + 10); fx("烧瓶反哺 +10", "#a9ffd8"); }
+        set(3.1); return true;
+      }
+      if (id === "sage-5-1") {
+        const mate = state.allies.find(a => a.slot === f.slot && a.teammate && a.hp > 0);
+        if (mate) {
+          const a = Math.atan2(f.y - mate.y, f.x - mate.x);
+          mate.vx = Math.cos(a) * 240; mate.vy = Math.sin(a) * 240;
+          state.effects.push({ x: mate.x, y: mate.y - 26, text: "牵引", life: .8, color: "#c5a8ff" });
+        }
+        set(10); return true;
+      }
+      if (id === "sage-3-1") {
+        for (let i = 0; i < 2; i++) { const w = spawnAlly(f, "worm", 1, f.x + (i ? 32 : -32), f.y + 24, { radius: 7, speed: 220, damage: 10, head: "img/arena/sage-3-1.png" }); if (w) w.lifestealOwner = f; }
+        set(3.2); return true;
+      }
+      if (id === "sage-3-2") {
+        const r = Math.random();
+        if (r < .34) { f.atkBuff = (f.atkBuff || 1) + .25; fx("金砂 攻击提升", "#ffe27a"); }
+        else if (r < .67) { f.shield = Math.max(f.shield, 4); fx("魔水银 减伤", "#a9d8ff"); }
+        else { f.hp = Math.min(f.maxHp, f.hp + 20); fx("贤者之石 +20", "#ffb8e0"); }
+        set(6); return true;
+      }
+      if (id === "sage-2-1") {
+        f.transform = Math.min(5, (f.transform || 0) + 1);
+        f.stats.speed = Math.max(50, f.stats.speed - 10);
+        f.dmgBoost = (f.dmgBoost || 1) + .15;
+        fx("改造 " + f.transform, "#b9a6ff");
+        set(3); return true;
+      }
+      if (id === "sage-2-2") { f.skillCd = 999; return true; }
+      if (id === "sage-4-1") { f.skillCd = 999; return true; }
+      if (id === "sage-4-2") {
+        for (let i = 0; i < 4; i++) { const d = spawnAlly(f, "laplaceDrone", 24, f.x, f.y, { radius: 9, speed: 0, immobile: true, head: "img/arena/sage-4-2.png" }); if (d) { d.orbitOwner = f.slot; d.orbitDist = 46 + i * 6; d.orbitAngle = i * Math.PI / 2; d.droneType = i < 2 ? "laser" : "shot"; } }
+        set(10); fx("浮游炮展开", "#9fe8ff"); return true;
+      }
+      if (id === "sage-1-1") {
+        spawnTrapAt(f, o, f.x + (Math.random() - .5) * 130, f.y + (Math.random() - .5) * 130, { damage: 10, radius: 34, delay: 5, status: null });
+        set(10); fx("掉落零件", "#b8d8ff"); return true;
+      }
+      if (id === "thrgod-6-1") {
+        const holy = (f.holyMark || 0) + (f.darkMark || 0) % 2 === 0;
+        const st = holy ? { holy: 1 } : { dark: 1 };
+        spawnShots(f, o, { count: 2, aim: "current", damage: Math.max(3, Math.round(dmg * .55)), speed: 330, shape: "yinYang", r: 10, range: 650, status: st });
+        set(2.1); return true;
+      }
+      if (id === "thrgod-5-1") {
+        for (let i = 0; i < 4; i++) { const angle = i * Math.PI / 2 + .6; const a = spawnAlly(f, "illusion", 80, f.x + Math.cos(angle) * 70, f.y + Math.sin(angle) * 70, { radius: 13, speed: 180, damage: 15, head: "img/arena/thrgod-5-1.png" }); if (a) a.p = Object.assign({}, a.p, { name: "影紬", displayName: "影紬" }); }
+        set(999); fx("四影紬", "#d8b6ff"); return true;
+      }
+      if (id === "thrgod-3-1") {
+        spawnShots(f, o, { count: 1, aim: "current", damage: Math.max(3, Math.round(dmg * .8)), speed: 300, shape: "ice", r: 11, range: 620, status: { freeze: 1.4, zombie: 1 } });
+        set(3.2); return true;
+      }
+      if (id === "thrgod-3-2") {
+        const a = Math.atan2(o.y - f.y, o.x - f.x);
+        state.traps.push({ x: f.x + Math.cos(a) * 60, y: f.y + Math.sin(a) * 60, t: 0, active: 0, fired: false, radius: 60, owner: f.slot, target: o.slot, damage: Math.max(3, Math.round(dmg * .55)), shape: "staff", special: "spin", status: { slow: 3 }, src: f, color: "#ffe0a0", life: 5, spin: 0 });
+        set(6); fx("如意金箍棒", "#ffe0a0"); return true;
+      }
+      if (id === "thrgod-2-1") {
+        f.immobile = false;
+        for (let k = 0; k < 3; k++) { f.dash = .3; f.dashHit = false; f.invincible = .45; const a = Math.random() * Math.PI * 2; f.vx = Math.cos(a) * 760; f.vy = Math.sin(a) * 760; f.collCd = 0; }
+        set(5); fx("三次扑击", "#d8c7ff"); return true;
+      }
+      if (id === "thrgod-2-2") { f.fly = 3; f.invincible = 3; f.noCollision = true; set(10); fx("羽蛇神 飞升", "#a9e8c7"); return true; }
+      if (id === "thrgod-4-1") {
+        f.dance = 2; f.hold = 2; f.hp = Math.min(f.maxHp, f.hp + 10);
+        spawnShots(f, o, { count: 2, aim: "current", damage: Math.max(3, Math.round(dmg * .5)), speed: 320, shape: "sun", r: 10, range: 620, status: { burn: 4, holy: 1 } });
+        set(10); fx("天照之舞", "#ffe0a0"); return true;
+      }
+      if (id === "thrgod-4-2") { f.breath = 3; f.breathAngle = Math.atan2(o.y - f.y, o.x - f.x); set(8); fx("火焰吐息", "#ff9a5a"); return true; }
+      if (id === "thrgod-1-1") { f.explode = 10; f.hold = 10; f.speedBoost = 0; set(10); fx("影紬大爆炸·蓄力", "#f0d6ff"); return true; }
+      return false;
+    }
+
     function chessArenaSkill(f, o, id, dmg) {
+      if (id.startsWith("heinrich-") || id.startsWith("sage-") || id.startsWith("thrgod-")) {
+        newFactionCast(f, o, id, dmg);
+        return;
+      }
       if (id === "ruka-4-2") {
         f.bladeAura = 1.2;
         for (const body of allBodies()) {
@@ -1596,8 +1995,7 @@
       } else if (id === "black-4-1") {
         f.skillCd = 999;
       } else if (id === "black-5-1") {
-        spawnTrapAt(f, o, f.x, f.y, { damage: 4, radius: 38, delay: 0.2, status: { burn: 3 } });
-        f.skillCd = 3;
+        f.skillCd = 999;
       } else if (id === "black-6-1") {
         const el = ["wind", "earth", "water", "fire", "ice", "thunder"][Math.floor(Math.random() * 6)];
         if (el === "earth") {
@@ -1872,16 +2270,19 @@
           a.x = owner.x + Math.cos(a.orbitAngle) * (a.orbitDist || 44);
           a.y = owner.y + Math.sin(a.orbitAngle) * (a.orbitDist || 44);
           if (a.kind === "chessClub") owner.clubAngle = a.orbitAngle;
-          if (a.kind === "chessDrone" && a.atkCd <= 0) {
+          if ((a.kind === "chessDrone" || a.kind === "laplaceDrone") && a.atkCd <= 0) {
             const target = nearestEnemyBody(a.slot, a.x, a.y);
-            if (target) spawnBeams(a, target, { count: 1, aim: "current", damage: 7, range: 360 });
-            a.atkCd = 1.8;
+            if (target) {
+              if (a.kind === "laplaceDrone" && a.droneType === "shot") spawnShots(a, target, { count: 1, aim: "current", damage: 5, speed: 340, shape: "needle", range: 500 });
+              else spawnBeams(a, target, { count: 1, aim: "current", damage: 6, range: 420 });
+            }
+            a.atkCd = 1.5;
           }
         }
         return;
       }
       if (!a.immobile) {
-        const sp = 150 * (state.overtime ? 2 : 1);
+        const sp = (a.kind === "left-arm" ? 240 : 150) * (state.overtime ? 2 : 1);
         const cur = Math.hypot(a.vx, a.vy) || 1;
         a.vx = a.vx / cur * sp; a.vy = a.vy / cur * sp;
         a.x += a.vx * dt; a.y += a.vy * dt;
@@ -1895,7 +2296,11 @@
           a.vx = Math.cos(ang) * sp; a.vy = Math.sin(ang) * sp;
         }
       }
-      if (a.kind === "right-arm" && a.atkCd <= 0) {
+      if (a.kind === "left-arm" && a.atkCd <= 0) {
+        const target = nearestEnemyBody(a.slot, a.x, a.y);
+        if (target) spawnTrapAt(a, target, a.x, a.y, { damage: 5, radius: 28, delay: 0.1, status: { burn: 2 } });
+        a.atkCd = 2.4;
+      } else if (a.kind === "right-arm" && a.atkCd <= 0) {
         const target = nearestEnemyBody(a.slot, a.x, a.y);
         if (target) spawnShots(a, target, { count: 1, aim: "current", damage: 8, speed: 380, shape: "needle", range: 640, status: { paralyze: 1 } });
         a.atkCd = 2;
@@ -1907,13 +2312,28 @@
         const target = nearestEnemyBody(a.slot, a.x, a.y);
         if (target) spawnShots(a, target, { count: 1, aim: "current", damage: 3, speed: 300, shape: "circle", r: 5, range: 560 });
         a.atkCd = 1.8;
+      } else if (a.kind === "worm" && a.atkCd <= 0) {
+        const target = nearestEnemyBody(a.slot, a.x, a.y);
+        if (target) {
+          damage(target, 10, "#d8ffb0", a);
+          const owner = fighter(a.slot);
+          if (owner && a.lifestealOwner) owner.hp = Math.min(owner.maxHp, owner.hp + 5);
+        }
+        a.atkCd = 1.4;
+      } else if (a.kind === "alice15" && a.atkCd <= 0) {
+        const target = nearestEnemyBody(a.slot, a.x, a.y);
+        if (target) spawnShots(a, target, { count: 1, aim: "current", damage: 12, speed: 260, shape: "claw", r: 12, range: 520 });
+        a.atkCd = 2.2;
+      } else if (a.kind === "illusion" && a.atkCd <= 0) {
+        const target = nearestEnemyBody(a.slot, a.x, a.y);
+        if (target) spawnShots(a, target, { count: 1, aim: "current", damage: 8, speed: 300, shape: "needle", range: 520 });
+        a.atkCd = 2;
       }
     }
 
     function collisionPower(f) {
       if (f.p.id === "black-2-1" && f.snakeShield) return 10;
       if (f.p.id === "black-4-1" && f.fistDash) return f.fistDamage;
-      if (f.p.id === "red-1-1") return 0;
       if (f.p.id === "chaos-5-1" && f.phaseActive) return Math.max(10, Math.round(f.stats.damage * 0.85));
       if (f.noDamageDealt > 0 || f.p.id === "chaos-6-1") return 0;
       const isUnit = !f.isAlly || f.teammate;
@@ -2001,7 +2421,13 @@
         }
         const main = fighter(a.slot === "a" ? "b" : "a");
         if (a.noTarget) continue;
-        if (main && main.hp > 0) allyCollision(a, main);
+        if (main && main.hp > 0) {
+          allyCollision(a, main);
+          if (a.kind === "alice15" && a.collCd <= 0 && dist(a.x, a.y, main.x, main.y) < a.radius + main.radius + 12) {
+            main.hp = Math.min(main.maxHp, main.hp + 10); a.collCd = 1.2;
+            state.effects.push({ x: main.x, y: main.y - 24, text: "僵尸人偶 +10", life: .7, color: "#c5a8ff" });
+          }
+        }
         for (const b of state.allies) {
           if (b.hp > 0 && b.slot !== a.slot) allyCollision(a, b);
         }
@@ -2100,7 +2526,11 @@
     function update(dt) {
       if (state.phase === "countdown") {
         state.countdown -= dt;
-        if (state.countdown <= 0) { state.phase = "fight"; hideBanner(); }
+        if (state.countdown <= 0) {
+          if (!sideAlive("a")) { finishRound("b"); return; }
+          if (!sideAlive("b")) { finishRound("a"); return; }
+          state.phase = "fight"; hideBanner();
+        }
         return;
       }
       if (state.phase === "roundEnd") {
@@ -2452,6 +2882,22 @@
         ctx.shadowColor = "#ffe6a0"; ctx.shadowBlur = 10; ctx.stroke();
         ctx.restore();
       }
+      if (f.p.id === "black-5-1" && f.splitKind === "huayin" && f.hp > 0) {
+        const arms = state.allies.filter(a => a.slot === f.slot && (a.kind === "left-arm" || a.kind === "right-arm") && a.hp > 0);
+        ctx.save();
+        ctx.strokeStyle = "rgba(112,225,142,.55)";
+        ctx.lineWidth = 3; ctx.shadowColor = "#66d98a"; ctx.shadowBlur = 12;
+        for (const a of arms) {
+          const mx = (f.x + a.x) / 2, my = (f.y + a.y) / 2 - 18;
+          ctx.beginPath();
+          ctx.moveTo(f.x, f.y);
+          ctx.quadraticCurveTo(mx, my, a.x, a.y);
+          ctx.stroke();
+          ctx.fillStyle = "rgba(155,255,177,.55)";
+          ctx.beginPath(); ctx.arc(mx, my, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
       if (f.p.id === "red-1-1") {
         // 固定在场中的两个交叉星芒，形状接近 ✨
         for (let k = 0; k < 2; k++) {
@@ -2560,6 +3006,13 @@
       }
 
       // 灼烧：底部火苗
+      if (f.zombie > 0) {
+        f.zombieTick = (f.zombieTick || 0) + dt;
+        while (f.zombieTick >= 2) {
+          f.zombieTick -= 2;
+          f.maxHp = Math.max(5, f.maxHp - 1); f.hp = Math.min(f.hp, f.maxHp);
+        }
+      }
       if (f.burn > 0) {
         for (let i = 0; i < 4; i++) {
           const a = t * 3 + i * 1.6;
@@ -2962,6 +3415,14 @@
     root.querySelectorAll("[data-ar-random]").forEach(btn => btn.addEventListener("click", randomPair));
     root.querySelectorAll("[data-ar-guess]").forEach(btn => btn.addEventListener("click", () => chooseGuess(btn.dataset.arGuess)));
     root.querySelectorAll("[data-ar-start]").forEach(btn => btn.addEventListener("click", startMatch));
+    const statusModal = root.querySelector("#ar-status-modal");
+    root.querySelectorAll("[data-ar-status-open]").forEach(btn => btn.addEventListener("click", () => {
+      const table = root.querySelector("#ar-status-table");
+      if (table) table.innerHTML = statusTableHtml();
+      if (statusModal) statusModal.hidden = false;
+    }));
+    root.querySelectorAll("[data-ar-status-close]").forEach(btn => btn.addEventListener("click", () => { if (statusModal) statusModal.hidden = true; }));
+    if (statusModal) statusModal.addEventListener("click", e => { if (e.target === statusModal) statusModal.hidden = true; });
     root.querySelectorAll(".ar-pick").forEach(card => card.addEventListener("click", () => {
       state.slot = card.dataset.slot;
       updateSetup();
@@ -2996,9 +3457,9 @@
     kicker: "GRAND NOAH · ARENA",
     title: "格兰德诺亚竞技场",
     subtitle: "1v1 / 2v2 圆形斗士，三局两胜",
-    desc: "从 39 位斗士里选 1v1 或 2v2 阵容，猜哪队赢。圆形场地自动混战：碰撞、射弹、激光、随机陷阱都会造成伤害，先拿两局者胜。",
+    desc: "从 63 位斗士里选 1v1 或 2v2 阵容，猜哪队赢。圆形场地自动混战：碰撞、射弹、激光、随机陷阱都会造成伤害，先拿两局者胜。",
     emblem: '<img src="img/arena/wk.png" alt="格兰德诺亚竞技场">',
     mount,
-    cardStat() { return "39 位斗士 · 1v1 / 2v2"; }
+    cardStat() { return "63 位斗士 · 1v1 / 2v2"; }
   };
 })(window);

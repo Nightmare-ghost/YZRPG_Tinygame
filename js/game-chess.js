@@ -678,7 +678,7 @@
     const filesHtml = fileOrder.split("").map(f => "<span>" + f + "</span>").join("");
     const ranksHtml = rankOrder.map(r => "<span>" + r + "</span>").join("");
     root.innerHTML =
-      '<div class="ch-layout">' +
+      '<div class="ch-layout ch-theme-' + util.escapeHtml(playerFaction.key) + '">' +
         '<div class="ch-main">' +
           '<div class="ch-status"><span class="turn-side"><i class="cc-turn-dot"></i><span id="ch-turn-text">' + util.escapeHtml(armyWhite) + ' · 你</span></span><span id="ch-right-status">第 1 手</span></div>' +
           '<div class="ch-board-wrap" id="ch-board-wrap">' +

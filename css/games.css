@@ -1598,3 +1598,133 @@
 }
 .suika-cashout:hover{background:#ffe9b8;color:#6f450c}
 .suika-cashout:disabled{opacity:.35;cursor:not-allowed}
+
+
+/* ============================================================
+   混沌乱战 · 五势力棋盘
+   鲁卡 / 混沌 / 海因里希 / 智者同盟 / 第三神
+   ============================================================ */
+.ch-theme-ruka .ch-board-wrap{
+  background:
+    linear-gradient(180deg,rgba(7,23,34,.28),rgba(7,23,34,.48)),
+    url("../img/System/title.jpg") center/cover no-repeat;
+  border:1px solid rgba(255,224,150,.55);
+  box-shadow:0 18px 45px rgba(3,18,30,.55),inset 0 0 0 1px rgba(255,246,213,.18);
+}
+.ch-theme-ruka .ch-board{
+  background:rgba(6,19,28,.32);
+  border:2px solid rgba(255,226,158,.62);
+  box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 34px rgba(111,211,234,.18);
+}
+.ch-theme-ruka .ch-sq.light{background:linear-gradient(145deg,rgba(255,249,231,.9),rgba(244,225,188,.84))}
+.ch-theme-ruka .ch-sq.dark{background:linear-gradient(145deg,rgba(80,168,194,.78),rgba(39,111,142,.8))}
+.ch-theme-ruka .ch-sq:hover{box-shadow:inset 0 0 0 2px rgba(255,226,150,.7)}
+.ch-theme-ruka .ch-file,.ch-theme-ruka .ch-rank{color:#ffe6ad;text-shadow:0 1px 4px #03131e}
+
+.ch-theme-chaos .ch-board-wrap{
+  background:
+    repeating-linear-gradient(118deg,transparent 0 34px,rgba(160,164,174,.11) 35px 37px,transparent 38px 73px),
+    linear-gradient(145deg,#32353d,#1c1e24 58%,#292b32);
+  border:1px solid rgba(174,176,184,.42);
+  box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 0 36px rgba(0,0,0,.38);
+}
+.ch-theme-chaos .ch-board-wrap::before{
+  content:"";position:absolute;inset:8px;pointer-events:none;border-radius:4px;
+  background:
+    linear-gradient(24deg,transparent 46.8%,rgba(220,220,226,.26) 47%,rgba(220,220,226,.26) 47.5%,transparent 47.8%),
+    linear-gradient(152deg,transparent 58%,rgba(190,190,198,.2) 58.3%,transparent 58.7%),
+    linear-gradient(78deg,transparent 23%,rgba(220,220,226,.16) 23.2%,transparent 23.6%);
+  mix-blend-mode:screen;opacity:.9;
+}
+.ch-theme-chaos .ch-board{background:rgba(28,29,34,.7);border:2px solid rgba(160,162,172,.45);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.ch-theme-chaos .ch-sq.light{background:linear-gradient(145deg,#8b8d95,#63666e)}
+.ch-theme-chaos .ch-sq.dark{background:linear-gradient(145deg,#3b3d45,#24262c)}
+.ch-theme-chaos .ch-sq:hover{box-shadow:inset 0 0 0 2px rgba(220,222,230,.55)}
+.ch-theme-chaos .ch-file,.ch-theme-chaos .ch-rank{color:#c9cad0}
+
+.ch-theme-heinrich .ch-board-wrap{
+  background:
+    conic-gradient(from 45deg at 50% 50%,rgba(132,91,47,.76),rgba(81,174,153,.68),rgba(62,127,181,.7),rgba(211,96,54,.74),rgba(132,91,47,.76));
+  border:1px solid rgba(255,225,160,.58);
+  box-shadow:0 18px 44px rgba(46,28,16,.5),inset 0 0 0 1px rgba(255,247,215,.2);
+}
+.ch-theme-heinrich .ch-board{
+  background:rgba(20,19,17,.46);border:2px solid rgba(255,224,157,.58);
+  box-shadow:0 12px 28px rgba(0,0,0,.45),0 0 28px rgba(102,196,176,.14);
+}
+.ch-theme-heinrich .ch-sq.light{background:linear-gradient(145deg,rgba(247,229,190,.92),rgba(220,191,145,.84))}
+.ch-theme-heinrich .ch-sq.dark{background:linear-gradient(145deg,rgba(92,111,77,.86),rgba(57,70,52,.88))}
+.ch-theme-heinrich .ch-sq:hover{box-shadow:inset 0 0 0 2px rgba(255,211,132,.75)}
+.ch-theme-heinrich .ch-file,.ch-theme-heinrich .ch-rank{color:#ffe6b0}
+
+.ch-theme-sage .ch-board-wrap{
+  background:
+    repeating-linear-gradient(0deg,rgba(125,194,226,.12) 0 1px,transparent 1px 30px),
+    repeating-linear-gradient(90deg,rgba(125,194,226,.1) 0 1px,transparent 1px 30px),
+    radial-gradient(ellipse at 30% 15%,rgba(79,169,211,.3),transparent 55%),
+    linear-gradient(145deg,#3a4b58,#222f3a 58%,#314451);
+  border:1px solid rgba(126,211,240,.5);
+  box-shadow:0 18px 44px rgba(8,28,42,.55),inset 0 0 30px rgba(63,160,204,.12);
+}
+.ch-theme-sage .ch-board{background:rgba(10,25,35,.48);border:2px solid rgba(126,211,240,.55);box-shadow:0 12px 30px rgba(0,0,0,.4),0 0 28px rgba(40,187,230,.14)}
+.ch-theme-sage .ch-sq.light{background:linear-gradient(145deg,rgba(226,241,247,.94),rgba(191,218,231,.86))}
+.ch-theme-sage .ch-sq.dark{background:linear-gradient(145deg,rgba(82,121,145,.9),rgba(52,83,105,.9))}
+.ch-theme-sage .ch-sq:hover{box-shadow:inset 0 0 0 2px rgba(126,224,255,.72)}
+.ch-theme-sage .ch-file,.ch-theme-sage .ch-rank{color:#bcecff}
+
+.ch-theme-thrgod .ch-board-wrap{
+  background:
+    linear-gradient(135deg,rgba(107,76,31,.82) 0 28%,rgba(18,14,22,.94) 28% 62%,rgba(60,31,78,.86) 62% 100%);
+  border:1px solid rgba(238,207,139,.6);
+  box-shadow:0 18px 46px rgba(0,0,0,.55),0 0 30px rgba(146,78,188,.16),inset 0 0 0 1px rgba(255,239,195,.14);
+}
+.ch-theme-thrgod .ch-board{background:rgba(17,12,20,.56);border:2px solid rgba(229,195,121,.58);box-shadow:0 12px 32px rgba(0,0,0,.5),0 0 30px rgba(148,89,190,.15)}
+.ch-theme-thrgod .ch-sq.light{background:linear-gradient(145deg,rgba(247,228,188,.92),rgba(209,183,142,.84))}
+.ch-theme-thrgod .ch-sq.dark{background:linear-gradient(145deg,rgba(94,65,111,.9),rgba(50,31,64,.94))}
+.ch-theme-thrgod .ch-sq:hover{box-shadow:inset 0 0 0 2px rgba(241,201,111,.7)}
+.ch-theme-thrgod .ch-file,.ch-theme-thrgod .ch-rank{color:#efd497}
+
+/* 小屏下主题边框不喧宾夺主 */
+@media (max-width:720px){
+  .ch-theme-ruka .ch-board-wrap,.ch-theme-chaos .ch-board-wrap,
+  .ch-theme-heinrich .ch-board-wrap,.ch-theme-sage .ch-board-wrap,
+  .ch-theme-thrgod .ch-board-wrap{box-shadow:0 10px 24px rgba(0,0,0,.35)}
+}
+
+
+/* 让势力底色透过棋格可见，而不是只露在边框 */
+.ch-theme-ruka .ch-board{
+  background:linear-gradient(rgba(5,18,28,.24),rgba(5,18,28,.32)),url("../img/System/title.jpg") center/cover no-repeat !important;
+}
+.ch-theme-ruka .ch-sq.light{background:rgba(255,248,232,.7)}
+.ch-theme-ruka .ch-sq.dark{background:rgba(44,117,146,.62)}
+
+.ch-theme-chaos .ch-board{
+  background:
+    repeating-linear-gradient(118deg,transparent 0 22px,rgba(190,192,200,.12) 23px 24px,transparent 25px 48px),
+    linear-gradient(145deg,#353841,#17191e 55%,#292c33) !important;
+}
+.ch-theme-chaos .ch-sq.light{background:rgba(139,141,149,.66)}
+.ch-theme-chaos .ch-sq.dark{background:rgba(36,38,44,.82)}
+
+.ch-theme-heinrich .ch-board{
+  background:conic-gradient(from 45deg at 50% 50%,rgba(132,91,47,.9),rgba(81,174,153,.8),rgba(62,127,181,.82),rgba(211,96,54,.86),rgba(132,91,47,.9)) !important;
+}
+.ch-theme-heinrich .ch-sq.light{background:rgba(247,229,190,.7)}
+.ch-theme-heinrich .ch-sq.dark{background:rgba(57,70,52,.72)}
+
+.ch-theme-sage .ch-board{
+  background:
+    repeating-linear-gradient(0deg,rgba(125,194,226,.15) 0 1px,transparent 1px 28px),
+    repeating-linear-gradient(90deg,rgba(125,194,226,.13) 0 1px,transparent 1px 28px),
+    radial-gradient(ellipse at 30% 15%,rgba(79,169,211,.35),transparent 60%),
+    linear-gradient(145deg,#3a4b58,#222f3a 58%,#314451) !important;
+}
+.ch-theme-sage .ch-sq.light{background:rgba(226,241,247,.7)}
+.ch-theme-sage .ch-sq.dark{background:rgba(52,83,105,.8)}
+
+.ch-theme-thrgod .ch-board{
+  background:linear-gradient(135deg,rgba(107,76,31,.86) 0 31%,rgba(18,14,22,.94) 31% 64%,rgba(60,31,78,.9) 64% 100%) !important;
+}
+.ch-theme-thrgod .ch-sq.light{background:rgba(247,228,188,.7)}
+.ch-theme-thrgod .ch-sq.dark{background:rgba(50,31,64,.8)}

@@ -222,7 +222,7 @@
     const specials = db.meta.arenaSpecials || {};
     const roster = db.arenaRoster();
     const current = roster.find(p => p.id === arenaOpen) || null;
-    const note = '<div class="names-note"><b>永久说明：</b>这里是开发端。改完先「保存修改」，再点右上角「导出默认值」下载 default-names.js；覆盖项目里的 js/default-names.js 并重新打包后，所有玩家都会拿到这套参数。</div>' +
+    const note = '<div class="names-note"><b>永久说明：</b>「保存修改」现在会同时保存到浏览器并下载 default-names.js；用下载文件覆盖项目里的 js/default-names.js，默认配置就真正更新。右上角「导出默认值」仍可手动再导出一次。</div>' +
       '<div class="arena-edit-note">默认移动：<b>2 秒走完场地直径</b>，碰壁后反弹。名字已去掉棋子前缀并按角色去重；攻击参数只影响碰撞之外的伤害。</div>';
 
     if (!current) {
@@ -399,7 +399,9 @@
     renderSummary();
     renderTabs();
     renderPanel();
-    YZ.toast("已保存到浏览器；分发前记得导出默认值", "good");
+    // 保存后直接生成默认配置文件，避免只停留在浏览器 localStorage。
+    exportDefaults();
+    YZ.toast("已保存到浏览器，并下载 default-names.js 作为默认配置", "good");
   }
 
   function resetAll() {

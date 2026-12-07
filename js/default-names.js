@@ -923,7 +923,7 @@
         "aim": "random",
         "special": "none",
         "range": 80,
-        "skill": "制裁神敌的天军之剑——每 3.8 秒向敌人冲锋一次，冲锋碰撞造成极高伤害；平时碰撞伤害很低。"
+        "skill": "制裁神敌的天军之剑——每 3.8 秒向敌人冲锋一次，冲锋碰撞造成高额伤害；平时碰撞伤害较低。"
       },
       "red-2-2": {
         "name": "女神小伊利娅斯",
@@ -938,7 +938,7 @@
         "aim": "random",
         "special": "none",
         "range": 80,
-        "skill": "小小神明的制裁神雷——每 3.3 秒在敌人当前位置降下神雷，造成中量伤害并麻痹 1.2 秒。"
+        "skill": "小小神明的制裁神雷——每 3.3 秒降下神雷；每 10 秒召唤米卡艾拉酱或露西菲娜酱，登场发动一次攻击后消失。"
       },
       "red-3-1": {
         "name": "七天萨利艾拉",
@@ -953,7 +953,7 @@
         "aim": "current",
         "special": "none",
         "range": 680,
-        "skill": "燃尽的牢狱看守——攻击附带 5 秒灼烧（每秒 1 点）；首次死亡时以 40 点生命复活一次。"
+        "skill": "燃尽的牢狱看守——攻击附带持续伤害；首次死亡时以 40 点生命复活一次。"
       },
       "red-3-2": {
         "name": "七天加百列拉",
@@ -968,7 +968,7 @@
         "aim": "current",
         "special": "none",
         "range": 680,
-        "skill": "慈爱的圣百合——每 8.2 秒在自身周围生成约半场大小的绿色治疗领域，持续 5 秒，所有友方每秒回复 2 点生命。"
+        "skill": "慈爱的圣百合——每 8.2 秒展开治疗领域，持续 5 秒为友方回复生命。"
       },
       "red-4-1": {
         "name": "米卡艾拉酱（r世界援军）",
@@ -983,7 +983,7 @@
         "aim": "front",
         "special": "none",
         "range": 560,
-        "skill": "未来的小天军——每 2.9 秒向敌人突进，冲锋碰撞造成中量伤害；移动中受到的伤害减半。"
+        "skill": "未来的小天军——每 2.9 秒向敌人冲锋，移动中受到的伤害减半。"
       },
       "red-4-2": {
         "name": "露西菲娜酱（r世界援军）",
@@ -998,7 +998,7 @@
         "aim": "front",
         "special": "none",
         "range": 560,
-        "skill": "活跃的小明星——每 10.5 秒进入 3.5 秒【小璀璨明星】：免疫伤害、碰撞伤害翻倍；撞到敌人或状态结束时解除。"
+        "skill": "活跃的小明星——每 10.5 秒进入短暂强化，期间免疫伤害且碰撞伤害翻倍。"
       },
       "red-5-1": {
         "name": "七天乌列艾拉",
@@ -1013,7 +1013,7 @@
         "aim": "current",
         "special": "none",
         "range": 600,
-        "skill": "天界决战兵器——最大生命提高 50%，但每秒流失 1 点；每 5 秒向八方向发射低伤害光弹。"
+        "skill": "天界决战兵器——生命上限提高 50%，每秒流失生命；定期向八方向发射光弹。"
       },
       "red-5-2": {
         "name": "堕天使露西菲娜",
@@ -1028,7 +1028,7 @@
         "aim": "current",
         "special": "none",
         "range": 600,
-        "skill": "堕天的明星——每 10 秒蓄力后发射巨大的行星，造成目标最大生命 42% 的伤害；不进行普通攻击。"
+        "skill": "堕天的明星——蓄力后发射巨型行星弹，不进行普通攻击。"
       },
       "red-6-1": {
         "name": "七天拉法艾拉",
@@ -1043,7 +1043,7 @@
         "aim": "current",
         "special": "none",
         "range": 460,
-        "skill": "不动的律法裁决——始终不移动；每 1.9 秒发射两枚低伤害针弹，偶尔追加一道激光。"
+        "skill": "不动的律法裁决——始终不移动，定期发射针弹并追加激光。"
       },
       "red-6-2": {
         "name": "七天梅塔特隆&尚达芬妮",
@@ -1058,7 +1058,7 @@
         "aim": "current",
         "special": "none",
         "range": 520,
-        "skill": "核动力双子——开局 100 点生命；战斗开始后拆成梅塔特隆与尚达芬妮（各 50 点）：梅塔特隆射箭，尚达芬妮静止发射细激光；全部倒下才判负。"
+        "skill": "核动力双子——开局 100 生命，拆成两名 50 生命的双子；全部倒下才判负。"
       },
       "red-7-3": {
         "name": "炽天使伊甸",
@@ -1073,7 +1073,7 @@
         "aim": "random",
         "special": "none",
         "range": 80,
-        "skill": "天界的圣枪架——碰撞伤害较低；每 21 秒停下蓄力 5 秒，随后从敌人背后发射超高速圣枪，造成极高伤害。"
+        "skill": "天界的圣枪架——定期停下蓄力，随后从敌人背后发射高伤害圣枪。"
       },
       "black-1-1": {
         "name": "邪神爱丽丝菲兹",
@@ -1088,7 +1088,7 @@
         "aim": "current",
         "special": "none",
         "range": 700,
-        "skill": "魔界的邪神——中移速、中碰撞伤害；每 4.5 秒发射一枚缓慢但沉重的紫色射弹。"
+        "skill": "魔界的邪神——每 4.5 秒发射一枚缓慢而沉重的紫色射弹。"
       },
       "black-2-1": {
         "name": "六祖沙蛇",
@@ -1103,7 +1103,7 @@
         "aim": "random",
         "special": "none",
         "range": 80,
-        "skill": "六祖之首——每 5 秒在攻击与防守间切换：攻击时发射三条扇形火龙，防守时获得 5 秒减伤护盾。"
+        "skill": "六祖之首——每 5 秒切换攻防：攻击时发射三条火龙，防守时获得短暂减伤。"
       },
       "black-2-2": {
         "name": "魔王爱丽丝菲兹16世（r世界援军）",
@@ -1118,7 +1118,7 @@
         "aim": "random",
         "special": "none",
         "range": 80,
-        "skill": "新时代的魔王——移动时每 4 秒向八方向发射可反弹的针弹，单发伤害较低。"
+        "skill": "新时代的魔王——移动时定期向八方向发射可反弹的针弹。"
       },
       "black-3-1": {
         "name": "六祖祸抚",
@@ -1133,7 +1133,7 @@
         "aim": "current",
         "special": "none",
         "range": 680,
-        "skill": "史莱姆之祖——初始 40 点生命；死亡后分裂成两个 20 点史莱姆，20 点史莱姆死亡后再分裂成三个 10 点；必须清空所有分体才会判负。"
+        "skill": "史莱姆之祖——死亡后分裂成小分体，必须清空所有分体才会判负。"
       },
       "black-4-1": {
         "name": "六祖魅凪",
@@ -1148,7 +1148,7 @@
         "aim": "front",
         "special": "none",
         "range": 560,
-        "skill": "魅拳双绝——每 4.5 秒短距离突进并造成中量碰撞伤害；突进时有概率附带爱心弹，命中使敌人 2 秒无法攻击。"
+        "skill": "魅拳双绝——每 4.5 秒短距离突进，突进碰撞造成中量伤害。"
       },
       "black-5-1": {
         "name": "华音",
@@ -1163,7 +1163,7 @@
         "aim": "current",
         "special": "none",
         "range": 600,
-        "skill": "华音的双臂——100 点生命；开局后拆成左臂与右臂（各 50 点）：左臂高速移动并留下孢子，右臂静止发射麻痹针；全部倒下才判负。"
+        "skill": "华音的双臂——开局拆成华音与左右双臂，双臂各自行动；全部倒下才判负。"
       },
       "black-6-1": {
         "name": "六祖玉藻",
@@ -1178,7 +1178,7 @@
         "aim": "current",
         "special": "none",
         "range": 520,
-        "skill": "倾国的妖狐——每 2.8 秒发射随机属性阴阳弹：风（反向并减速）、土（落点陷阱）、水（伤害减半 5 秒）、火（灼烧 5 秒）、冰（冻结 1.4 秒）、雷（麻痹 1.4 秒）。"
+        "skill": "倾国的妖狐——每 2.8 秒发射随机属性的阴阳弹。"
       },
       "black-6-2": {
         "name": "六祖玉藻（r世界援军）",
@@ -1193,7 +1193,7 @@
         "aim": "current",
         "special": "none",
         "range": 520,
-        "skill": "圆滑的妖狐——每 9.5 秒获得 3 秒土元素强化：免疫伤害、移速 1.6 倍、伤害 1.5 倍。"
+        "skill": "圆滑的妖狐——每 9.5 秒获得 3 秒强化，期间免疫伤害并提升移速与伤害。"
       },
       "black-7-3": {
         "name": "六祖蛭虫",
@@ -1208,7 +1208,7 @@
         "aim": "random",
         "special": "none",
         "range": 80,
-        "skill": "暴食的恶虫——初始 80 点生命；碰撞造成高额伤害并完全吸血；满血时消耗 40 点生命，使下一次碰撞伤害翻倍。"
+        "skill": "暴食的恶虫——碰撞造成高额伤害并吸血；满血时消耗生命强化下一次碰撞。"
       },
       "ruka-6-1": {
         "name": "鲁卡",
@@ -1223,7 +1223,7 @@
         "aim": "current",
         "special": "none",
         "range": 520,
-        "skill": "搏命的半天使勇者——情况愈危，攻势愈盛（初始伤害15，血量每降低10%提升5攻击）",
+        "skill": "搏命的半天使勇者——生命越低，攻击力越高。",
         "chessFaction": "ruka",
         "chessSide": "white",
         "displayName": "鲁卡"
@@ -1241,7 +1241,7 @@
         "aim": "current",
         "special": "none",
         "range": 600,
-        "skill": "混沌对策兵器——每次攻击随机使用所有子弹形式的两种，攻击力各不相同",
+        "skill": "混沌对策兵器——每次攻击随机组合两种弹型，伤害各不相同。",
         "chessFaction": "ruka",
         "chessSide": "white",
         "displayName": "鲁卡军 · 布伦希尔德"
@@ -1259,7 +1259,7 @@
         "aim": "current",
         "special": "none",
         "range": 680,
-        "skill": "无能淫魔——每次攻击到敌人施加怨念，偷取对方10%攻击力（乘算）无层数上限",
+        "skill": "无能淫魔——攻击偷取目标攻击力，无层数上限。",
         "chessFaction": "ruka",
         "chessSide": "white",
         "displayName": "鲁卡军 · 伊娃"
@@ -1277,7 +1277,7 @@
         "aim": "current",
         "special": "none",
         "range": 680,
-        "skill": "幼年科学家——抛投造成燃烧/中毒/冻结/麻痹的四种反应烧瓶作为唯一的攻击手段",
+        "skill": "幼年科学家——投掷四种反应烧瓶，作为唯一攻击手段。",
         "chessFaction": "ruka",
         "chessSide": "white",
         "displayName": "鲁卡军 · 少女普罗米斯汀"
@@ -1295,7 +1295,7 @@
         "aim": "random",
         "special": "none",
         "range": 80,
-        "skill": "混沌对策兵器——本身不好攻击，身边生成两个僚机，环绕本体并随本体移动，间隔朝敌人发射自击狙短激光",
+        "skill": "混沌对策兵器——生成两个环绕僚机，定期向敌人发射短激光。",
         "chessFaction": "ruka",
         "chessSide": "white",
         "displayName": "鲁卡军 · 希格尔德"
@@ -1313,7 +1313,7 @@
         "aim": "random",
         "special": "none",
         "range": 80,
-        "skill": "穿梭的魔王杀手——每隔一段时间瞬移到目标身后，瞄准目标后固定方向并蓄力，1秒后向前突击，此外不进行攻击/移动",
+        "skill": "穿梭的魔王杀手——瞬移到目标身后蓄力，1 秒后向前突进。",
         "chessFaction": "ruka",
         "chessSide": "white",
         "displayName": "鲁卡军 · 马鲁塞勒斯"
@@ -1331,7 +1331,7 @@
         "aim": "front",
         "special": "none",
         "range": 560,
-        "skill": "穿越的圣魔融合之子——不时时停场地，时停期间只有尼禄本人会造成撞击伤害",
+        "skill": "穿越的圣魔融合之子——不定期停止全场时间，时停期间只有尼禄能造成撞击伤害。",
         "chessFaction": "ruka",
         "chessSide": "white",
         "displayName": "鲁卡军 · 尼禄"
@@ -1349,7 +1349,7 @@
         "aim": "front",
         "special": "none",
         "range": 560,
-        "skill": "穿越的圣魔融合之女——不时在身侧生成刀气（即在周身半径稍大的区域造成伤害）",
+        "skill": "穿越的圣魔融合之女——不定期在身侧生成刀气，对周围造成伤害。",
         "chessFaction": "ruka",
         "chessSide": "white",
         "displayName": "鲁卡军 · 妮莉丝"
@@ -1367,7 +1367,7 @@
         "aim": "current",
         "special": "none",
         "range": 700,
-        "skill": "棍棒青梅竹马——周边始终环绕着一个慢速旋转的棍棒进行攻击",
+        "skill": "棍棒青梅竹马——身周始终环绕一根慢速旋转的棍棒进行攻击。",
         "chessFaction": "ruka",
         "chessSide": "white",
         "displayName": "鲁卡军 · 索尼娅"
@@ -1385,7 +1385,7 @@
         "aim": "current",
         "special": "none",
         "range": 520,
-        "skill": "混沌之神——发射中高伤害黑红大玉射弹攻击，周边环绕两个眼睛，不造成伤害但是会造成碰撞进行保护",
+        "skill": "混沌之神——发射高伤害黑红大玉，两个眼睛环绕保护本体。",
         "chessFaction": "chaos",
         "chessSide": "black",
         "displayName": "卡奥斯"
@@ -1403,7 +1403,7 @@
         "aim": "current",
         "special": "none",
         "range": 600,
-        "skill": "不存在的第四使徒——时不时进入虚化状态（表现为透明度减半），期间不造成伤害也不受到伤害（dot伤害除外）",
+        "skill": "不存在的第四使徒——不定期进入虚化，期间不造成也不受到普通伤害。",
         "chessFaction": "chaos",
         "chessSide": "black",
         "displayName": "卡奥斯军 · EX索尼娅"
@@ -1421,7 +1421,7 @@
         "aim": "current",
         "special": "none",
         "range": 680,
-        "skill": "司掌生命的第一法则——通过投掷旋转的镰刀进行低伤害攻击，附加不可消除的凋零（不限层数，每层每秒-1血）",
+        "skill": "司掌生命的第一法则——投掷旋转镰刀，附加不可消除的持续伤害。",
         "chessFaction": "chaos",
         "chessSide": "black",
         "displayName": "卡奥斯军 · 死神"
@@ -1439,7 +1439,7 @@
         "aim": "current",
         "special": "none",
         "range": 680,
-        "skill": "司掌引导的第二法则——发射兔子弹，引导敌人撞击自己，期间敌人无法造成碰撞伤害。兔子弹未命中则生成一个10血的白兔分身",
+        "skill": "司掌引导的第二法则——发射兔子弹引导敌人撞击自己，未命中则生成白兔分身。",
         "chessFaction": "chaos",
         "chessSide": "black",
         "displayName": "卡奥斯军 · 白兔"
@@ -1457,7 +1457,7 @@
         "aim": "random",
         "special": "none",
         "range": 80,
-        "skill": "象征死亡的第一使徒——不时挥动镰刀对前方造成附带凋零的攻击，随后方向改变为敌人的反方向",
+        "skill": "象征死亡的第一使徒——挥镰攻击前方，随后向敌人反方向移动。",
         "chessFaction": "chaos",
         "chessSide": "black",
         "displayName": "卡奥斯军 · 尼夫塔·泰罗斯"
@@ -1475,7 +1475,7 @@
         "aim": "random",
         "special": "none",
         "range": 80,
-        "skill": "自称勇者的第三使徒——蓄力投掷剑造成中等伤害，随后在不会被碰撞影响的状态下冲向剑并取回",
+        "skill": "自称勇者的第三使徒——蓄力投剑，随后在无敌状态下冲向剑并取回。",
         "chessFaction": "chaos",
         "chessSide": "black",
         "displayName": "卡奥斯军 · 伊迪亚·鲁卡斯"
@@ -1493,7 +1493,7 @@
         "aim": "front",
         "special": "none",
         "range": 560,
-        "skill": "不断变强的第五法则——具有两次复活机会，初始20血20攻，死后复活为30血30攻，再次死亡后再复活为40血40攻",
+        "skill": "不断变强的第五法则——具有两次复活机会，每次复活后生命与攻击提高。",
         "chessFaction": "chaos",
         "chessSide": "black",
         "displayName": "卡奥斯军 · 阿德拉梅莱克"
@@ -1511,7 +1511,7 @@
         "aim": "front",
         "special": "none",
         "range": 560,
-        "skill": "至强的第五使徒——不时进行无敌突进，攻击命中造成眩晕+流血",
+        "skill": "至强的第五使徒——不定期无敌突进，命中造成眩晕与持续伤害。",
         "chessFaction": "chaos",
         "chessSide": "black",
         "displayName": "卡奥斯军 · 克莱奥·阿德拉"
@@ -1529,10 +1529,466 @@
         "aim": "current",
         "special": "none",
         "range": 700,
-        "skill": "挑衅的第二使徒——开局为四个血量30的单位而不是一个单位，碰撞伤害同目标伤害",
+        "skill": "挑衅的第二使徒——开局拆成四个 30 血单位，碰撞伤害同目标伤害。",
         "chessFaction": "chaos",
         "chessSide": "black",
         "displayName": "卡奥斯军 · 阿皮洛·拉各斯"
+      },
+      "heinrich-6-1": {
+        "name": "海因里希（三合一）",
+        "radius": 24,
+        "damage": 14,
+        "speed": 150,
+        "attack": "projectile",
+        "shape": "circle",
+        "attackSpeed": 340,
+        "attackDamage": 8,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 540,
+        "skill": "三合一的传奇勇者——每 10 秒获得一层闪避攻击的强化，最多三层。",
+        "chessFaction": "heinrich",
+        "chessSide": "white",
+        "head": "img/arena/heinrich-6-1.png",
+        "displayName": "海因里希（三合一）"
+      },
+      "heinrich-5-1": {
+        "name": "爱丽丝特罗梅莉娅",
+        "radius": 21,
+        "damage": 12,
+        "speed": 175,
+        "attack": "projectile",
+        "shape": "needle",
+        "attackSpeed": 380,
+        "attackDamage": 11,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 600,
+        "skill": "魔导师游戏——连续两次发射四方向冰、火、雷魔法，时停期间也能行动。",
+        "chessFaction": "heinrich",
+        "chessSide": "white",
+        "head": "img/arena/heinrich-5-1.png",
+        "displayName": "爱丽丝特罗梅莉娅"
+      },
+      "heinrich-3-2": {
+        "name": "海因里希（圣素灵体）",
+        "radius": 20,
+        "damage": 11,
+        "speed": 165,
+        "attack": "projectile",
+        "shape": "circle",
+        "attackSpeed": 330,
+        "attackDamage": 6,
+        "count": 2,
+        "aim": "current",
+        "special": "none",
+        "range": 560,
+        "skill": "圣素化的传说英雄——每 10 秒随机召唤四精灵之一；集齐四精灵后定期回复生命。",
+        "chessFaction": "heinrich",
+        "chessSide": "white",
+        "head": "img/arena/heinrich-3-2.png",
+        "displayName": "海因里希（圣素灵体）"
+      },
+      "heinrich-2-1": {
+        "name": "温蒂妮",
+        "radius": 19,
+        "damage": 13,
+        "speed": 200,
+        "attack": "projectile",
+        "shape": "needle",
+        "attackSpeed": 360,
+        "attackDamage": 8,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 520,
+        "skill": "水之精灵——每秒回复生命，30% 概率闪避；水球撞墙后分裂。",
+        "chessFaction": "heinrich",
+        "chessSide": "white",
+        "head": "img/arena/heinrich-2-1.png",
+        "displayName": "温蒂妮"
+      },
+      "heinrich-2-2": {
+        "name": "希尔芙",
+        "radius": 19,
+        "damage": 13,
+        "speed": 200,
+        "attack": "projectile",
+        "shape": "needle",
+        "attackSpeed": 360,
+        "attackDamage": 8,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 520,
+        "skill": "风之精灵——体型很小，70% 概率闪避，发射六方向风刃并推开敌人。",
+        "chessFaction": "heinrich",
+        "chessSide": "white",
+        "head": "img/arena/heinrich-2-2.png",
+        "displayName": "希尔芙"
+      },
+      "heinrich-4-1": {
+        "name": "萨莱曼达",
+        "radius": 23,
+        "damage": 16,
+        "speed": 145,
+        "attack": "laser",
+        "shape": "beam",
+        "attackSpeed": 500,
+        "attackDamage": 16,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 640,
+        "skill": "火之精灵——高速移动并留下持续伤害轨迹，攻击造成两次低伤害。",
+        "chessFaction": "heinrich",
+        "chessSide": "white",
+        "head": "img/arena/heinrich-4-1.png",
+        "displayName": "萨莱曼达"
+      },
+      "heinrich-4-2": {
+        "name": "诺姆",
+        "radius": 23,
+        "damage": 16,
+        "speed": 145,
+        "attack": "laser",
+        "shape": "beam",
+        "attackSpeed": 500,
+        "attackDamage": 16,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 640,
+        "skill": "土之精灵——开局召唤两个土偶，每 10 秒再制造一个；诺姆死亡时土偶消失。",
+        "chessFaction": "heinrich",
+        "chessSide": "white",
+        "head": "img/arena/heinrich-4-2.png",
+        "displayName": "诺姆"
+      },
+      "heinrich-1-1": {
+        "name": "铠之狂战士",
+        "radius": 16,
+        "damage": 8,
+        "speed": 205,
+        "attack": "projectile",
+        "shape": "circle",
+        "attackSpeed": 300,
+        "attackDamage": 5,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 500,
+        "skill": "被圣素侵蚀的疯狂躯壳——速度翻倍、生命 150、体积变大，攻击削减目标生命上限。",
+        "chessFaction": "heinrich",
+        "chessSide": "white",
+        "head": "img/arena/heinrich-1-1.png",
+        "displayName": "铠之狂战士"
+      },
+      "sage-6-1": {
+        "name": "普罗米斯汀",
+        "radius": 24,
+        "damage": 14,
+        "speed": 150,
+        "attack": "projectile",
+        "shape": "circle",
+        "attackSpeed": 340,
+        "attackDamage": 8,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 540,
+        "skill": "疯狂的科学天使——投掷烧瓶，飞行一段时间或触边后爆炸并生成区域。",
+        "chessFaction": "sage",
+        "chessSide": "black",
+        "head": "img/arena/sage-6-1.png",
+        "displayName": "普罗米斯汀"
+      },
+      "sage-5-1": {
+        "name": "拉·克罗瓦&十五世僵尸人偶",
+        "radius": 21,
+        "damage": 12,
+        "speed": 175,
+        "attack": "projectile",
+        "shape": "needle",
+        "attackSpeed": 380,
+        "attackDamage": 11,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 600,
+        "skill": "白魔艺师——与十五世僵尸人偶合为一体，碰撞友方时为其回复生命，并周期性牵引友方。",
+        "chessFaction": "sage",
+        "chessSide": "black",
+        "head": "img/arena/sage-5-1.png",
+        "displayName": "拉·克罗瓦"
+      },
+      "sage-3-1": {
+        "name": "莉莉",
+        "radius": 20,
+        "damage": 11,
+        "speed": 165,
+        "attack": "projectile",
+        "shape": "circle",
+        "attackSpeed": 330,
+        "attackDamage": 6,
+        "count": 2,
+        "aim": "current",
+        "special": "none",
+        "range": 560,
+        "skill": "蠕虫改造——制造蠕虫攻击，蠕虫命中时为莉莉回复生命；莉莉死亡时清除蠕虫。",
+        "chessFaction": "sage",
+        "chessSide": "black",
+        "head": "img/arena/sage-3-1.png",
+        "displayName": "莉莉"
+      },
+      "sage-3-2": {
+        "name": "露西亚",
+        "radius": 20,
+        "damage": 11,
+        "speed": 165,
+        "attack": "projectile",
+        "shape": "circle",
+        "attackSpeed": 330,
+        "attackDamage": 6,
+        "count": 2,
+        "aim": "current",
+        "special": "none",
+        "range": 560,
+        "skill": "炼金术士——场上出现炼金材料，拾取后强化自身。",
+        "chessFaction": "sage",
+        "chessSide": "black",
+        "head": "img/arena/sage-3-2.png",
+        "displayName": "露西亚"
+      },
+      "sage-2-1": {
+        "name": "库洛姆&弗雷德丽卡",
+        "radius": 19,
+        "damage": 13,
+        "speed": 200,
+        "attack": "projectile",
+        "shape": "needle",
+        "attackSpeed": 360,
+        "attackDamage": 8,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 520,
+        "skill": "才女魔导师——与弗雷德丽卡合为一体，周期性强化自身，最多五层。",
+        "chessFaction": "sage",
+        "chessSide": "black",
+        "head": "img/arena/sage-2-1.png",
+        "displayName": "库洛姆"
+      },
+      "sage-4-2": {
+        "name": "拉普拉斯",
+        "radius": 23,
+        "damage": 16,
+        "speed": 145,
+        "attack": "laser",
+        "shape": "beam",
+        "attackSpeed": 500,
+        "attackDamage": 16,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 640,
+        "skill": "高能智械——生成四个浮游炮，两个发射激光，两个发射子弹。",
+        "chessFaction": "sage",
+        "chessSide": "black",
+        "head": "img/arena/sage-4-2.png",
+        "displayName": "拉普拉斯"
+      },
+      "sage-1-1": {
+        "name": "拉蒂奥",
+        "radius": 16,
+        "damage": 8,
+        "speed": 205,
+        "attack": "projectile",
+        "shape": "circle",
+        "attackSpeed": 300,
+        "attackDamage": 5,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 500,
+        "skill": "最初的机器人——每 10 秒掉落零件，零件定期放电伤害敌人并治疗拉蒂奥；生命 75。",
+        "chessFaction": "sage",
+        "chessSide": "black",
+        "head": "img/arena/sage-1-1.png",
+        "displayName": "拉蒂奥"
+      },
+      "thrgod-6-1": {
+        "name": "第三神黑之爱丽丝",
+        "radius": 24,
+        "damage": 14,
+        "speed": 150,
+        "attack": "projectile",
+        "shape": "circle",
+        "attackSpeed": 340,
+        "attackDamage": 8,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 540,
+        "skill": "圣暗之间的第三神——交替发射圣弹与暗弹，两种标记互相引爆并造成伤害。",
+        "chessFaction": "thrgod",
+        "chessSide": "black",
+        "head": "img/arena/thrgod-6-1.png",
+        "displayName": "第三神黑之爱丽丝"
+      },
+      "thrgod-5-1": {
+        "name": "影紬",
+        "radius": 21,
+        "damage": 12,
+        "speed": 175,
+        "attack": "projectile",
+        "shape": "needle",
+        "attackSpeed": 380,
+        "attackDamage": 11,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 600,
+        "skill": "自行动的人偶人偶师——场上出现四个影紬，影紬之间会互相造成伤害。",
+        "chessFaction": "thrgod",
+        "chessSide": "black",
+        "head": "img/arena/thrgod-5-1.png",
+        "displayName": "影紬"
+      },
+      "thrgod-3-1": {
+        "name": "伊邪娜美",
+        "radius": 20,
+        "damage": 11,
+        "speed": 165,
+        "attack": "projectile",
+        "shape": "circle",
+        "attackSpeed": 330,
+        "attackDamage": 6,
+        "count": 2,
+        "aim": "current",
+        "special": "none",
+        "range": 560,
+        "skill": "黄泉女王——攻击造成冻结与持续削减生命上限。",
+        "chessFaction": "thrgod",
+        "chessSide": "black",
+        "head": "img/arena/thrgod-3-1.png",
+        "displayName": "伊邪娜美"
+      },
+      "thrgod-3-2": {
+        "name": "孙悟空",
+        "radius": 20,
+        "damage": 11,
+        "speed": 165,
+        "attack": "projectile",
+        "shape": "circle",
+        "attackSpeed": 330,
+        "attackDamage": 6,
+        "count": 2,
+        "aim": "current",
+        "special": "none",
+        "range": 560,
+        "skill": "齐天大圣——投掷旋转棍棒，停止后持续造成范围伤害并减速。",
+        "chessFaction": "thrgod",
+        "chessSide": "black",
+        "head": "img/arena/thrgod-3-2.png",
+        "displayName": "孙悟空"
+      },
+      "thrgod-2-1": {
+        "name": "特斯卡特利波卡",
+        "radius": 19,
+        "damage": 13,
+        "speed": 200,
+        "attack": "projectile",
+        "shape": "needle",
+        "attackSpeed": 360,
+        "attackDamage": 8,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 520,
+        "skill": "烟雾镜——不进行普通移动，每 5 秒进行三次短暂无敌扑击。",
+        "chessFaction": "thrgod",
+        "chessSide": "black",
+        "head": "img/arena/thrgod-2-1.png",
+        "displayName": "特斯卡特利波卡"
+      },
+      "thrgod-2-2": {
+        "name": "羽蛇神",
+        "radius": 19,
+        "damage": 13,
+        "speed": 200,
+        "attack": "projectile",
+        "shape": "needle",
+        "attackSpeed": 360,
+        "attackDamage": 8,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 520,
+        "skill": "羽蛇神——每 10 秒飞起 3 秒，期间不产生碰撞，但仍会被弹幕命中。",
+        "chessFaction": "thrgod",
+        "chessSide": "black",
+        "head": "img/arena/thrgod-2-2.png",
+        "displayName": "羽蛇神"
+      },
+      "thrgod-4-1": {
+        "name": "卑弥呼",
+        "radius": 23,
+        "damage": 16,
+        "speed": 145,
+        "attack": "laser",
+        "shape": "beam",
+        "attackSpeed": 500,
+        "attackDamage": 16,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 640,
+        "skill": "天照女神——攻击附带燃烧，每 10 秒停止舞蹈 2 秒并回复生命。",
+        "chessFaction": "thrgod",
+        "chessSide": "black",
+        "head": "img/arena/thrgod-4-1.png",
+        "displayName": "卑弥呼"
+      },
+      "thrgod-4-2": {
+        "name": "阿兹·达哈卡",
+        "radius": 23,
+        "damage": 16,
+        "speed": 145,
+        "attack": "laser",
+        "shape": "beam",
+        "attackSpeed": 500,
+        "attackDamage": 16,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 640,
+        "skill": "拜火教的龙神——持续向前方喷射逐渐变大的扇形火焰，受伤或撞墙时重置。",
+        "chessFaction": "thrgod",
+        "chessSide": "black",
+        "head": "img/arena/thrgod-4-2.png",
+        "displayName": "阿兹·达哈卡"
+      },
+      "thrgod-1-1": {
+        "name": "影紬（端茶人偶）",
+        "radius": 16,
+        "damage": 8,
+        "speed": 205,
+        "attack": "projectile",
+        "shape": "circle",
+        "attackSpeed": 300,
+        "attackDamage": 5,
+        "count": 1,
+        "aim": "current",
+        "special": "none",
+        "range": 500,
+        "skill": "影紬大爆炸——小体型 50 生命，每 10 秒蓄力自爆，期间受伤降低，爆炸后回复 15 生命。",
+        "chessFaction": "thrgod",
+        "chessSide": "black",
+        "head": "img/arena/thrgod-1-1.png",
+        "displayName": "影紬（端茶人偶）"
       }
     }
   }

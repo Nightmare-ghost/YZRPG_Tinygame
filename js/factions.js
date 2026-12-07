@@ -29,6 +29,18 @@
       {
         key: "chaos", side: "black", tag: "执黑 · 卡奥斯军", first: false, army: "卡奥斯军",
         avatar: "img/chess/art/chaos/King.png", track: "singun_kessen_g"
+      },
+      {
+        key: "heinrich", side: "white", tag: "执白 · 海因里希势力", first: true, army: "海因里希势力",
+        avatar: "img/chess/art/heinrich/king.png", track: "dungeon_tower2"
+      },
+      {
+        key: "sage", side: "black", tag: "执黑 · 智者同盟", first: false, army: "智者同盟",
+        avatar: "img/chess/art/sage/king.png", track: "dungeon_yousai"
+      },
+      {
+        key: "thrgod", side: "black", tag: "执黑 · 第三神", first: false, army: "第三神",
+        avatar: "img/chess/art/thrgod/king.png", track: "singun_kuroalice"
       }
     ]
   };

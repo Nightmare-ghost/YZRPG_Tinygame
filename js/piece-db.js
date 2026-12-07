@@ -103,12 +103,16 @@
     white: { dir: "goddess", pieces: { 1: "soldier", 2: ["hor", "hor2"], 3: ["ele", "ele2"], 4: ["car", "car2"], 5: "queen", 6: "King" } },
     black: { dir: "demon", pieces: { 1: "soldier", 2: ["hor", "hor2"], 3: ["ele", "ele2"], 4: ["car", "car2"], 5: "queen", 6: "King" } },
     ruka: { dir: "ruka", pieces: { 1: "soldier", 2: ["hor", "hor2"], 3: ["ele", "ele2"], 4: ["car", "car2"], 5: "queen", 6: "King" } },
-    chaos: { dir: "chaos", pieces: { 1: "soldier", 2: ["hor", "hor2"], 3: ["ele", "ele2"], 4: ["car", "car2"], 5: "queen", 6: "King" } }
+    chaos: { dir: "chaos", pieces: { 1: "soldier", 2: ["hor", "hor2"], 3: ["ele", "ele2"], 4: ["car", "car2"], 5: "queen", 6: "King" } },
+    heinrich: { dir: "heinrich", pieces: { 1: "soldier", 2: ["hor", "hor2"], 3: ["ele1", "ele2"], 4: ["car", "car2"], 5: "queen", 6: "king" } },
+    sage: { dir: "sage", pieces: { 1: "soldier", 2: ["hor", "hor2"], 3: ["ele", "ele1"], 4: ["car", "car2"], 5: "queen", 6: "king" } },
+    thrgod: { dir: "thrgod", pieces: { 1: "soldier", 2: ["hor1", "hor2"], 3: ["ele", "ele1"], 4: ["car", "car2"], 5: "queen", 6: "king" } }
   };
   const CHESS_FACTION_ARMY = {
-    white: "女神军", black: "邪神军", ruka: "鲁卡军", chaos: "卡奥斯军"
+    white: "女神军", black: "邪神军", ruka: "鲁卡军", chaos: "卡奥斯军",
+    heinrich: "海因里希势力", sage: "智者同盟", thrgod: "第三神"
   };
-  const CHESS_FACTION_KING = { ruka: "鲁卡", chaos: "卡奥斯" };
+  const CHESS_FACTION_KING = { ruka: "鲁卡", chaos: "卡奥斯", heinrich: "", sage: "", thrgod: "" };
 
   const SUIKA_COLORS = [
     { light: "#ffd0c4", color: "#e85d5d", dark: "#9e2938" },
@@ -203,7 +207,8 @@
   }
 
   const ARENA_HEAD = {
-    "red-6-2": "img/arena/wg2-both.png"
+    "red-6-2": "img/arena/wg2-both.png",
+    "black-5-1": "img/arena/huayin-head.png"
   };
 
   const ARENA_FULL_ART = {
@@ -224,7 +229,7 @@
     "black-2-2": "img/chess/art/arena-bs2.png",
     "black-3-1": "img/chess/art/arena-be.png",
     "black-4-1": "img/chess/art/arena-bh.png",
-    "black-5-1": "img/chess/art/arena-br1.png",
+    "black-5-1": "img/arena/huayin-twins.png",
     "black-6-1": "img/chess/art/arena-bc1.png",
     "black-6-2": "img/chess/art/arena-bc2.png",
     "black-7-3": "img/chess/art/arena-bp.png"
@@ -262,6 +267,8 @@
     };
   }
 
+  const ARENA_REMOVED = new Set(["heinrich-3-1", "sage-2-2", "sage-4-1"]);
+
   function buildArenaFighters() {
     const fighters = {};
     const seen = new Set();
@@ -283,13 +290,14 @@
     }
     /* 国际象棋新增阵营的 18 名角色：王/后/双象/双马/双车/兵 */
     const chessPattern = [[6, 1], [5, 1], [3, 1], [3, 2], [2, 1], [2, 2], [4, 1], [4, 2], [1, 1]];
-    for (const faction of ["ruka", "chaos"]) {
-      const teamSide = faction === "ruka" ? "red" : "black";
-      const chessSide = faction === "ruka" ? "white" : "black";
+    for (const faction of ["ruka", "chaos", "heinrich", "sage", "thrgod"]) {
+      const teamSide = (faction === "ruka" || faction === "heinrich") ? "red" : "black";
+      const chessSide = (faction === "ruka" || faction === "heinrich") ? "white" : "black";
       for (const [type, slot] of chessPattern) {
         const key = faction + "-" + type + "-" + slot;
+        if (ARENA_REMOVED.has(key)) continue;
         const role = CHESS_LABEL[type] || "棋子";
-        const pieceName = type === 6 ? CHESS_FACTION_KING[faction] : role;
+        const pieceName = (faction === "ruka" || faction === "chaos") ? (type === 6 ? CHESS_FACTION_KING[faction] : role) : "";
         const army = CHESS_FACTION_ARMY[faction];
         const base = defaultArenaFighter(teamSide, type, slot, pieceName);
         Object.assign(base, CHESS_ARENA_STATS[type]);
@@ -326,9 +334,9 @@
         });
         const merged = fighters[key];
         if (base.chessFaction) {
-          const type = Number(key.split("-")[1]) || 0;
-          const army = CHESS_FACTION_ARMY[base.chessFaction];
-          merged.displayName = merged.name;
+          if (key === "sage-2-1") merged.name = merged.displayName = "库洛姆&弗雷德丽卡";
+          if (key === "sage-5-1") merged.name = merged.displayName = "拉·克罗瓦&十五世僵尸人偶";
+          else merged.displayName = merged.name;
         }
       }
     }
@@ -527,14 +535,14 @@
     },
     chessName(side, type, slot, faction) {
       const key = side + "-" + type + "-" + slot;
-      if (faction === "ruka" || faction === "chaos") {
+      if (faction === "ruka" || faction === "chaos" || faction === "heinrich" || faction === "sage" || faction === "thrgod") {
         const custom = data.chess.pieces[faction + "-" + type + "-" + slot];
         if (custom) return custom;
         const slots = { 1: [1], 2: [1, 2], 3: [1, 2], 4: [1, 2], 5: [1], 6: [1] }[type] || [1];
         const arenaKey = faction + "-" + type + "-" + slots[Math.max(0, Math.min(slots.length - 1, slot - 1))];
         const arena = SAVED_DEFAULT_NAMES.arena && SAVED_DEFAULT_NAMES.arena.fighters && SAVED_DEFAULT_NAMES.arena.fighters[arenaKey];
-        const piece = (arena && arena.name) || (type === 6 ? CHESS_FACTION_KING[faction] : (CHESS_LABEL[type] || ""));
-        return CHESS_FACTION_ARMY[faction] + " · " + piece;
+        const piece = (arena && arena.name) || CHESS_FACTION_KING[faction] || (CHESS_LABEL[type] || "");
+        return piece ? CHESS_FACTION_ARMY[faction] + " · " + piece : CHESS_FACTION_ARMY[faction];
       }
       return data.chess.pieces[key] || CHESS_DEFAULT_NAMES[key] || "";
     },

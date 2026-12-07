@@ -367,6 +367,7 @@
     for (let i = 0; i < next.suika.levels.length; i++) if (!next.suika.levels[i].trim()) next.suika.levels[i] = db.defaults.suika.levels[i];
     for (const id of Object.keys(next.monster.names)) if (!next.monster.names[id].trim()) next.monster.names[id] = db.defaults.monster.names[id];
     if (!next.arena || !next.arena.fighters) next.arena = { version: 10, fighters: {} };
+    next.version = db.defaults.version;
     next.arena.version = 10;
     const arenaLimits = db.meta.arenaLimits;
     const arenaDefaults = db.defaults.arena.fighters;

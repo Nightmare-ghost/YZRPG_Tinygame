@@ -349,7 +349,7 @@
       for (const m of YZ.guessData) monsterNames[m.id] = m.name;
     }
     return {
-      version: 3,
+      version: 4,
       cchess: {
         armies: Object.assign({ red: "女神军", black: "邪神军" }, (SAVED_DEFAULT_NAMES.cchess && SAVED_DEFAULT_NAMES.cchess.armies) || {}),
         pieces: Object.assign({}, CCHESS_DEFAULT_NAMES)
@@ -481,7 +481,10 @@
     return out;
   }
 
-  let data = normalize(YZ.storage ? YZ.storage.get(KEY, null) : null);
+  const storedRaw = YZ.storage ? YZ.storage.get(KEY, null) : null;
+  let data = (storedRaw && Number(storedRaw.version) >= Number(DEFAULTS.version))
+    ? normalize(storedRaw)
+    : clone(DEFAULTS);
 
   const db = {
     KEY,

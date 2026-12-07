@@ -2,7 +2,7 @@
 (function (global) {
   const YZ = global.YZ = global.YZ || {};
   YZ.DEFAULT_NAMES = {
-  "version": 3,
+  "version": 4,
   "cchess": {
     "armies": {
       "red": "女神军",

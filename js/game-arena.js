@@ -1474,7 +1474,8 @@
         f.explode -= dt; f.hold = Math.max(f.hold, .1);
         f.hp = Math.max(0, f.hp - dt); f.invincible = Math.max(f.invincible, .1);
         if (f.explode <= 0 && state.phase === "fight") {
-          for (const b of allBodies()) if (b.slot !== f.slot && b.hp > 0 && dist(f.x, f.y, b.x, b.y) < ARENA_R / 2) damage(b, 40, "#f0d6ff", f);
+          const blast = ARENA_R * .75;
+          for (const b of allBodies()) if (b.slot !== f.slot && b.hp > 0 && dist(f.x, f.y, b.x, b.y) < blast) damage(b, 40, "#f0d6ff", f);
           f.hp = Math.min(f.maxHp, f.hp + 15); f.hold = 0; f.skillCd = 10; state.effects.push({ x: f.x, y: f.y - 30, text: "影紬大爆炸！", life: 1, color: "#f0d6ff" });
         }
       }
@@ -1821,7 +1822,7 @@
         const sts = [{ burn: 4 }, { slow: 3 }, { paralyze: 1.2 }, { freeze: 1.2 }];
         const st = sts[Math.floor(Math.random() * sts.length)];
         const ang = Math.atan2(o.y - f.y, o.x - f.x);
-        state.projectiles.push({ x: f.x, y: f.y, vx: Math.cos(ang) * 300, vy: Math.sin(ang) * 300 - 170, r: 9, drawR: 12, shape: "bottle", life: 1.5, traveled: 0, range: 620, owner: f.slot, target: o.slot, damage: Math.max(3, Math.round(dmg * .7)), status: st, special: "flask", bounces: 0, color: "#b8ffd9", arm: 999, age: 0, src: f, flaskRadius: 58 });
+        state.projectiles.push({ x: f.x, y: f.y, vx: Math.cos(ang) * 300, vy: Math.sin(ang) * 300 - 170, r: 9, drawR: 12, shape: "bottle", life: 1.5, traveled: 0, range: 620, owner: f.slot, target: o.slot, damage: Math.max(3, Math.round(dmg * .7)), status: st, special: "flask", bounces: 0, color: "#b8ffd9", arm: .15, age: 0, src: f, flaskRadius: 58 });
         if (Math.hypot(f.x - o.x, f.y - o.y) < 58) { f.hp = Math.min(f.maxHp, f.hp + 10); fx("烧瓶反哺 +10", "#a9ffd8"); }
         set(3.1); return true;
       }
@@ -2990,26 +2991,49 @@
         ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, range, f.breathAngle - half, f.breathAngle + half); ctx.closePath(); ctx.fill();
       }
       if (f.explode > 0) {
-        const rr = ARENA_R / 2;
+        const rr = ARENA_R * .75;
         const pulse = .18 + Math.abs(Math.sin(performance.now() / 90)) * .22;
         ctx.strokeStyle = "rgba(255,120,180," + pulse + ")"; ctx.lineWidth = 5;
         ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = "rgba(255,80,160,.06)"; ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill();
       }
-      const labels = [];
-      if (f.insight > 0) labels.push("识破×" + f.insight);
-      if (f.elems && Object.keys(f.elems).length) labels.push(Object.keys(f.elems).map(e => ({ wind: "风", earth: "土", water: "水", fire: "火" }[e] || e)).join(""));
+      const orbitBuffs = [];
+      if (f.insight > 0) orbitBuffs.push({ key: "insight", n: f.insight, color: "#ffe66a" });
+      if (f.elems) for (const e of Object.keys(f.elems)) orbitBuffs.push({ key: e, color: { wind: "#79ff8d", earth: "#c89555", water: "#72d6ff", fire: "#ff6a4a" }[e], char: { wind: "风", earth: "土", water: "水", fire: "火" }[e] });
       if (f.alchemy) {
-        const a = f.alchemy;
-        if (a.gold) labels.push("金砂×" + a.gold);
-        if (a.mercury) labels.push("水银×" + a.mercury);
-        if (a.stone) labels.push("贤者×" + a.stone);
+        if (f.alchemy.gold) orbitBuffs.push({ key: "gold", char: "金", color: "#ffe27a" });
+        if (f.alchemy.mercury) orbitBuffs.push({ key: "mercury", char: "银", color: "#a9d8ff" });
+        if (f.alchemy.stone) orbitBuffs.push({ key: "stone", char: "贤", color: "#ff9ee8" });
       }
-      if (labels.length) {
+      if (f.burn > 0) orbitBuffs.push({ key: "burn", char: "火", color: "#ff8a4a" });
+      if (f.freeze > 0) orbitBuffs.push({ key: "freeze", char: "冰", color: "#9fe8ff" });
+      if (f.paralyze > 0) orbitBuffs.push({ key: "paralyze", char: "雷", color: "#ffe66a" });
+      if (f.water > 0) orbitBuffs.push({ key: "water", char: "水", color: "#72d6ff" });
+      if (f.slow > 0) orbitBuffs.push({ key: "slow", char: "慢", color: "#b9c6d8" });
+      if (f.holyMark > 0) orbitBuffs.push({ key: "holy", char: "圣", color: "#fff0a0" });
+      if (f.darkMark > 0) orbitBuffs.push({ key: "dark", char: "暗", color: "#c9a6ff" });
+      if (f.zombie > 0) orbitBuffs.push({ key: "zombie", char: "尸", color: "#a8e08a" });
+      if (f.transform > 0) orbitBuffs.push({ key: "transform", char: "改", color: "#b9a6ff" });
+      if (f.shield > 0) orbitBuffs.push({ key: "shield", char: "盾", color: "#a9d8ff" });
+      if (orbitBuffs.length) {
         ctx.globalCompositeOperation = "source-over";
-        ctx.font = "700 11px 'Microsoft YaHei',sans-serif"; ctx.textAlign = "center";
-        ctx.fillStyle = "#ffe66a"; ctx.shadowColor = "#000"; ctx.shadowBlur = 5;
-        ctx.fillText(labels.join(" · "), x, y - r - 14);
+        const base = performance.now() / 900;
+        orbitBuffs.forEach((b, i) => {
+          const a = base + Math.PI * 2 * i / orbitBuffs.length;
+          const ox = x + Math.cos(a) * (r + 20), oy = y + Math.sin(a) * (r + 20);
+          ctx.save(); ctx.translate(ox, oy);
+          ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 10;
+          if (b.key === "insight") {
+            ctx.fillStyle = "#ffe66a"; ctx.font = "15px 'Segoe UI Emoji','Microsoft YaHei',sans-serif";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("👁", 0, 1);
+          } else {
+            ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#1a1010"; ctx.font = "700 11px 'Microsoft YaHei',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(b.char || "", 0, 1);
+          }
+          if (b.n > 1) { ctx.fillStyle = "#fff3b0"; ctx.font = "700 9px sans-serif"; ctx.fillText(b.n, 7, -7); }
+          ctx.restore();
+        });
       }
 
       // 蓄力：旋转能量环 + 向心粒子

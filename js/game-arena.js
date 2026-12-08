@@ -60,6 +60,8 @@
       clones: [],
       allies: [],
       heals: [],
+      materials: [],
+      staffs: [],
       timeStop: 0, timeStopOwner: "",
       effects: [],
       paused: false,
@@ -737,6 +739,8 @@
       state.traps = [];
       state.clones = [];
       state.heals = [];
+      state.materials = [];
+      state.staffs = [];
       for (const f of [...state.fighters, ...state.allies]) {
         if (f && f.p.id === "red-3-2" && f.hp > 0) {
           state.heals.push({ x: f.x, y: f.y, r: ARENA_R, life: 999, slot: f.slot, rate: 4, persistent: true });
@@ -1398,17 +1402,29 @@
     function newFactionStart(f) {
       const id = f.p.id;
       if (id === "heinrich-1-1") { f.maxHp = 150; f.hp = 150; f.radius += 6; f.speedBoost = 2; f.stats.attack = "none"; }
-      if (id === "heinrich-2-2") { f.radius = Math.max(7, f.radius - 7); f.dodgeChance = .7; }
+      if (id === "heinrich-2-2") { f.radius = Math.max(7, f.radius - 7); f.dodgeChance = .7; f.maxHp = 50; f.hp = 50; }
       if (id === "heinrich-2-1") f.dodgeChance = .3;
       if (id === "heinrich-4-1") { f.speedBoost = 2.4; f.stats.attack = "none"; }
-      if (id === "heinrich-4-2") { for (let i = 0; i < 2; i++) spawnAlly(f, "clay", 40, f.x - 40 + i * 80, f.y + 28, { radius: 13, speed: 150, damage: 10, head: "img/arena/heinrich-4-2.png" }); }
+      if (id === "heinrich-4-2") { for (let i = 0; i < 2; i++) spawnAlly(f, "clay", 40, f.x - 40 + i * 80, f.y + 28, { radius: 13, speed: 150, damage: 10, head: "img/arena/clayfigure.png" }); }
       if (id === "heinrich-3-1") { f.hp = 0; f.removed = true; }
-      if (id === "sage-5-1") { f.radius += 8; f.mergeWith = "sage-4-1"; }
-      if (id === "sage-2-1") { f.radius += 4; f.mergeWith = "sage-2-2"; }
-      if (id === "sage-4-2") { for (let i = 0; i < 4; i++) { const d = spawnAlly(f, "laplaceDrone", 24, f.x, f.y, { radius: 9, speed: 0, immobile: true, head: "img/arena/sage-4-2.png" }); if (d) { d.orbitOwner = f.slot; d.orbitDist = 46 + i * 6; d.orbitAngle = i * Math.PI / 2; d.droneType = i < 2 ? "laser" : "shot"; } } }
+      if (id === "sage-5-1") {
+        f.radius += 8; f.mergeWith = "sage-4-1";
+        const z = spawnAlly(f, "alice15", 60, f.x + 44, f.y + 24, { radius: 15, speed: 160, damage: 12, head: "img/arena/sage-4-1.png" });
+        if (z) z.p = Object.assign({}, z.p, { name: "十五世僵尸人偶", displayName: "十五世僵尸人偶" });
+      }
+      if (id === "sage-2-1") {
+        f.radius += 4; f.mergeWith = "sage-2-2";
+        const fr = spawnAlly(f, "frederica", 50, f.x + 44, f.y + 24, { radius: 14, speed: 170, damage: 10, head: "img/arena/sage-2-2.png" });
+        if (fr) fr.p = Object.assign({}, fr.p, { name: "弗雷德丽卡", displayName: "弗雷德丽卡" });
+      }
+      if (id === "sage-4-2") { for (let i = 0; i < 4; i++) { const d = spawnAlly(f, "laplaceDrone", 24, f.x, f.y, { radius: 9, speed: 0, immobile: true, head: "img/arena/sage-4-2.png" }); if (d) { d.orbitOwner = f.slot; d.orbitDist = 46 + i * 6; d.orbitAngle = i * Math.PI / 2; d.droneType = i < 2 ? "laser" : "shot"; } } f.skillCd = 999; }
       if (id === "sage-1-1") { f.maxHp = 75; f.hp = 75; }
+      if (id === "sage-3-2") { f.stats.attack = "none"; f.alchemy = { gold: 0, mercury: 0, stone: 0 }; }
       if (id === "thrgod-2-1") { f.immobile = true; f.homeX = f.x; f.homeY = f.y; f.stats.attack = "none"; }
-      if (id === "thrgod-5-1") { for (let i = 0; i < 4; i++) { const a = spawnAlly(f, "illusion", 80, f.x + Math.cos(i * Math.PI / 2) * 70, f.y + Math.sin(i * Math.PI / 2) * 70, { radius: 13, speed: 180, damage: 15, head: "img/arena/thrgod-5-1.png" }); if (a) a.p = Object.assign({}, a.p, { name: "影紬", displayName: "影紬" }); } f.skillCd = 999; }
+      if (id === "thrgod-5-1") {
+        f.noTarget = true; f.invisible = true; f.hp = 0; f.skillCd = 999;
+        for (let i = 0; i < 4; i++) { const a = spawnAlly(f, "illusion", 80, f.x + Math.cos(i * Math.PI / 2) * 70, f.y + Math.sin(i * Math.PI / 2) * 70, { radius: 13, speed: 180, damage: 15, head: "img/arena/thrgod-5-1.png" }); if (a) a.p = Object.assign({}, a.p, { name: "影紬", displayName: "影紬" }); }
+      }
       if (id === "thrgod-1-1") { f.maxHp = 50; f.hp = 50; f.radius = Math.max(9, f.radius - 6); }
     }
 
@@ -1423,10 +1439,19 @@
       if (id === "sage-3-2") { f.newTimer -= dt; if (f.newTimer <= 0) { f.newTimer = 6; f.hp = Math.min(f.maxHp, f.hp + 4); } }
       if (id === "thrgod-2-1") {
         if (f.dash > 0) f.immobile = false;
-        else if (!f.immobile) { f.immobile = true; f.homeX = f.x; f.homeY = f.y; }
+        else if (f.dashQueue > 0) {
+          f.dashTimer -= dt;
+          if (f.dashTimer <= 0) {
+            f.dashQueue--;
+            f.dash = .26; f.dashHit = false; f.invincible = Math.max(f.invincible, .4); f.collCd = 0;
+            const a = Math.random() * Math.PI * 2;
+            f.vx = Math.cos(a) * 760; f.vy = Math.sin(a) * 760;
+            f.dashTimer = .22;
+          }
+        } else if (!f.immobile) { f.immobile = true; f.homeX = f.x; f.homeY = f.y; }
       }
       if (id === "thrgod-2-2") {
-        if (f.fly > 0) { f.fly -= dt; f.invincible = Math.max(f.invincible, .1); f.noCollision = true; }
+        if (f.fly > 0) { f.fly -= dt; f.invincible = Math.max(f.invincible, .1); f.noCollision = false; }
         else { f.noCollision = false; }
       }
       if (id === "thrgod-4-1") {
@@ -1450,7 +1475,7 @@
         f.hp = Math.max(0, f.hp - dt); f.invincible = Math.max(f.invincible, .1);
         if (f.explode <= 0 && state.phase === "fight") {
           for (const b of allBodies()) if (b.slot !== f.slot && b.hp > 0 && dist(f.x, f.y, b.x, b.y) < ARENA_R / 2) damage(b, 40, "#f0d6ff", f);
-          f.hp = Math.min(f.maxHp, f.hp + 15); f.hold = 0; state.effects.push({ x: f.x, y: f.y - 30, text: "影紬大爆炸！", life: 1, color: "#f0d6ff" });
+          f.hp = Math.min(f.maxHp, f.hp + 15); f.hold = 0; f.skillCd = 10; state.effects.push({ x: f.x, y: f.y - 30, text: "影紬大爆炸！", life: 1, color: "#f0d6ff" });
         }
       }
       if (id === "thrgod-5-1") {
@@ -1755,7 +1780,7 @@
           const sk = Object.keys(st).find(k => k !== "color");
           spawnShots(f, o, { count: 4, aim: "four", damage: Math.max(2, Math.round(dmg * .55)), speed: 300, shape: "magic", r: 10, range: 620, status: { [sk]: st[sk] }, color: st.color, noSpread: true });
         }
-        fx("魔导师游戏", "#e7b8ff"); set(8); return true;
+        set(8); return true;
       }
       if (id === "heinrich-3-1") { f.hp = 0; fx("伪装解除", "#c7b6ff"); set(999); return true; }
       if (id === "heinrich-3-2") {
@@ -1773,12 +1798,12 @@
         set(10); return true;
       }
       if (id === "heinrich-2-1") {
-        spawnShots(f, o, { count: 1, aim: "current", damage: Math.max(3, Math.round(dmg * .8)), speed: 300, shape: "water", r: 12, range: 600, status: { water: 2 } });
+        spawnShots(f, o, { count: 1, aim: "current", damage: Math.max(3, Math.round(dmg * .8)), speed: 300, shape: "water", r: 12, range: 600, status: { water: 2 }, color: "#69c8ff", special: "waterSplash" });
         set(3.2); return true;
       }
       if (id === "heinrich-2-2") {
         for (let i = 0; i < 6; i++) {
-          const a = Math.atan2(o.y - f.y, o.x - f.x) + (i - 2.5) * .16;
+          const a = Math.PI * 2 * i / 6;
           state.projectiles.push({ x: f.x, y: f.y, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, r: 7, shape: "wind", life: 1.3, traveled: 0, range: 540, owner: f.slot, target: o.slot, damage: Math.max(2, Math.round(dmg * .35)), status: { reverse: true }, special: "none", bounces: 0, color: "#b9ffd1", arm: .05, age: 0, src: f });
         }
         set(3.6); return true;
@@ -1788,19 +1813,20 @@
         set(2.8); return true;
       }
       if (id === "heinrich-4-2") {
-        spawnAlly(f, "clay", 40, f.x - 36, f.y + 26, { radius: 13, speed: 150, damage: 10, head: "img/arena/heinrich-4-2.png" });
+        spawnAlly(f, "clay", 40, f.x - 36, f.y + 26, { radius: 13, speed: 150, damage: 10, head: "img/arena/clayfigure.png" });
         set(10); fx("召唤土偶", "#d5a46a"); return true;
       }
       if (id === "heinrich-1-1") { f.skillCd = 999; return true; }
       if (id === "sage-6-1") {
         const sts = [{ burn: 4 }, { slow: 3 }, { paralyze: 1.2 }, { freeze: 1.2 }];
         const st = sts[Math.floor(Math.random() * sts.length)];
-        spawnTrapAt(f, o, o.x, o.y, { damage: Math.max(3, Math.round(dmg * .7)), radius: 58, delay: .5, status: st });
+        const ang = Math.atan2(o.y - f.y, o.x - f.x);
+        state.projectiles.push({ x: f.x, y: f.y, vx: Math.cos(ang) * 300, vy: Math.sin(ang) * 300 - 170, r: 9, drawR: 12, shape: "bottle", life: 1.5, traveled: 0, range: 620, owner: f.slot, target: o.slot, damage: Math.max(3, Math.round(dmg * .7)), status: st, special: "flask", bounces: 0, color: "#b8ffd9", arm: 999, age: 0, src: f, flaskRadius: 58 });
         if (Math.hypot(f.x - o.x, f.y - o.y) < 58) { f.hp = Math.min(f.maxHp, f.hp + 10); fx("烧瓶反哺 +10", "#a9ffd8"); }
         set(3.1); return true;
       }
       if (id === "sage-5-1") {
-        const mate = state.allies.find(a => a.slot === f.slot && a.teammate && a.hp > 0);
+        const mate = state.allies.find(a => a.slot === f.slot && a.hp > 0 && (a.teammate || a.kind === "alice15"));
         if (mate) {
           const a = Math.atan2(f.y - mate.y, f.x - mate.x);
           mate.vx = Math.cos(a) * 240; mate.vy = Math.sin(a) * 240;
@@ -1809,29 +1835,28 @@
         set(10); return true;
       }
       if (id === "sage-3-1") {
-        for (let i = 0; i < 2; i++) { const w = spawnAlly(f, "worm", 1, f.x + (i ? 32 : -32), f.y + 24, { radius: 7, speed: 220, damage: 10, head: "img/arena/sage-3-1.png" }); if (w) w.lifestealOwner = f; }
+        for (let i = 0; i < 2; i++) { const w = spawnAlly(f, "worm", 1, f.x + (i ? 32 : -32), f.y + 24, { radius: 7, speed: 220, damage: 5, head: "img/arena/sage-3-1.png" }); if (w) { w.lifestealOwner = f; w.p = Object.assign({}, w.p, { name: "蠕虫", displayName: "蠕虫" }); } }
         set(3.2); return true;
       }
       if (id === "sage-3-2") {
-        const r = Math.random();
-        if (r < .34) { f.atkBuff = (f.atkBuff || 1) + .25; fx("金砂 攻击提升", "#ffe27a"); }
-        else if (r < .67) { f.shield = Math.max(f.shield, 4); fx("魔水银 减伤", "#a9d8ff"); }
-        else { f.hp = Math.min(f.maxHp, f.hp + 20); fx("贤者之石 +20", "#ffb8e0"); }
+        const kind = ["gold", "mercury", "stone"][Math.floor(Math.random() * 3)];
+        const angle = Math.random() * Math.PI * 2, r = 80 + Math.random() * 150;
+        state.materials.push({ x: clampToArena(f.x + Math.cos(angle) * r, f.y + Math.sin(angle) * r, 12).x, y: clampToArena(f.x + Math.cos(angle) * r, f.y + Math.sin(angle) * r, 12).y, kind, owner: f.slot, life: 999 });
         set(6); return true;
       }
       if (id === "sage-2-1") {
-        f.transform = Math.min(5, (f.transform || 0) + 1);
-        f.stats.speed = Math.max(50, f.stats.speed - 10);
-        f.dmgBoost = (f.dmgBoost || 1) + .15;
-        fx("改造 " + f.transform, "#b9a6ff");
+        const fr = state.allies.find(a => a.slot === f.slot && a.kind === "frederica" && a.hp > 0);
+        if (fr) {
+          fr.transform = Math.min(5, (fr.transform || 0) + 1);
+          fr.stats.speed = Math.max(50, fr.stats.speed - 10);
+          fr.dmgBoost = (fr.dmgBoost || 1) + .15;
+          state.effects.push({ x: fr.x, y: fr.y - 24, text: "改造 " + fr.transform, life: .9, color: "#b9a6ff" });
+        }
         set(3); return true;
       }
       if (id === "sage-2-2") { f.skillCd = 999; return true; }
       if (id === "sage-4-1") { f.skillCd = 999; return true; }
-      if (id === "sage-4-2") {
-        for (let i = 0; i < 4; i++) { const d = spawnAlly(f, "laplaceDrone", 24, f.x, f.y, { radius: 9, speed: 0, immobile: true, head: "img/arena/sage-4-2.png" }); if (d) { d.orbitOwner = f.slot; d.orbitDist = 46 + i * 6; d.orbitAngle = i * Math.PI / 2; d.droneType = i < 2 ? "laser" : "shot"; } }
-        set(10); fx("浮游炮展开", "#9fe8ff"); return true;
-      }
+      if (id === "sage-4-2") { set(999); return true; }
       if (id === "sage-1-1") {
         spawnTrapAt(f, o, f.x + (Math.random() - .5) * 130, f.y + (Math.random() - .5) * 130, { damage: 10, radius: 34, delay: 5, status: null });
         set(10); fx("掉落零件", "#b8d8ff"); return true;
@@ -1852,22 +1877,21 @@
       }
       if (id === "thrgod-3-2") {
         const a = Math.atan2(o.y - f.y, o.x - f.x);
-        state.traps.push({ x: f.x + Math.cos(a) * 60, y: f.y + Math.sin(a) * 60, t: 0, active: 0, fired: false, radius: 60, owner: f.slot, target: o.slot, damage: Math.max(3, Math.round(dmg * .55)), shape: "staff", special: "spin", status: { slow: 3 }, src: f, color: "#ffe0a0", life: 5, spin: 0 });
+        state.projectiles.push({ x: f.x, y: f.y, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, r: 10, drawR: 26, shape: "staff", life: 1.1, traveled: 0, range: 620, owner: f.slot, target: o.slot, damage: Math.max(3, Math.round(dmg * .55)), special: "staff", status: { slow: 3 }, bounces: 0, color: "#ffe0a0", arm: 0.03, age: 0, src: f });
         set(6); fx("如意金箍棒", "#ffe0a0"); return true;
       }
       if (id === "thrgod-2-1") {
-        f.immobile = false;
-        for (let k = 0; k < 3; k++) { f.dash = .3; f.dashHit = false; f.invincible = .45; const a = Math.random() * Math.PI * 2; f.vx = Math.cos(a) * 760; f.vy = Math.sin(a) * 760; f.collCd = 0; }
+        f.immobile = false; f.dashQueue = 3; f.dashTimer = .15;
         set(5); fx("三次扑击", "#d8c7ff"); return true;
       }
-      if (id === "thrgod-2-2") { f.fly = 3; f.invincible = 3; f.noCollision = true; set(10); fx("羽蛇神 飞升", "#a9e8c7"); return true; }
+      if (id === "thrgod-2-2") { f.fly = 3; f.invincible = 3; f.noCollision = false; set(10); fx("羽蛇神 飞升", "#a9e8c7"); return true; }
       if (id === "thrgod-4-1") {
         f.dance = 2; f.hold = 2; f.hp = Math.min(f.maxHp, f.hp + 10);
         spawnShots(f, o, { count: 2, aim: "current", damage: Math.max(3, Math.round(dmg * .5)), speed: 320, shape: "sun", r: 10, range: 620, status: { burn: 4, holy: 1 } });
         set(10); fx("天照之舞", "#ffe0a0"); return true;
       }
       if (id === "thrgod-4-2") { f.breath = 3; f.breathAngle = Math.atan2(o.y - f.y, o.x - f.x); set(8); fx("火焰吐息", "#ff9a5a"); return true; }
-      if (id === "thrgod-1-1") { f.explode = 10; f.hold = 10; f.speedBoost = 0; set(10); fx("影紬大爆炸·蓄力", "#f0d6ff"); return true; }
+      if (id === "thrgod-1-1") { f.explode = 10; f.hold = 10; f.speedBoost = 0; set(11); fx("影紬大爆炸·蓄力", "#f0d6ff"); return true; }
       return false;
     }
 
@@ -2098,6 +2122,39 @@
       updateChessGimmick(f, o, dt);
     }
 
+    function updateStaffs(dt) {
+      for (let i = state.staffs.length - 1; i >= 0; i--) {
+        const st = state.staffs[i];
+        st.life -= dt; st.angle += dt * 7; st.tick = (st.tick || 0) + dt;
+        if (st.tick >= .5) {
+          st.tick = 0;
+          for (const b of allBodies()) if (b.slot !== st.owner && b.hp > 0 && dist(st.x, st.y, b.x, b.y) < st.radius) {
+            damage(b, Math.max(1, Math.round(st.damage * .5)), "#ffe0a0", st.src);
+            applyStatus(b, { slow: 2 });
+          }
+        }
+        if (st.life <= 0) state.staffs.splice(i, 1);
+      }
+    }
+
+    function updateMaterials(dt) {
+      for (let i = state.materials.length - 1; i >= 0; i--) {
+        const m = state.materials[i];
+        m.life -= dt;
+        const owner = fighter(m.owner);
+        if (m.life <= 0 || !owner || owner.hp <= 0) { state.materials.splice(i, 1); continue; }
+        if (dist(m.x, m.y, owner.x, owner.y) < owner.radius + 20) {
+          const a = owner.alchemy || (owner.alchemy = { gold: 0, mercury: 0, stone: 0 });
+          a[m.kind] = (a[m.kind] || 0) + 1;
+          if (m.kind === "gold") owner.atkBuff = (owner.atkBuff || 1) + .15;
+          if (m.kind === "mercury") owner.shield = Math.max(owner.shield, 4);
+          if (m.kind === "stone") owner.hp = Math.min(owner.maxHp, owner.hp + 20);
+          state.effects.push({ x: m.x, y: m.y - 20, text: m.kind === "gold" ? "金砂" : m.kind === "mercury" ? "魔水银" : "贤者之石", life: 1, color: m.kind === "gold" ? "#ffe27a" : m.kind === "mercury" ? "#a9d8ff" : "#ffb8e0" });
+          state.materials.splice(i, 1);
+        }
+      }
+    }
+
     function updateHeals(dt) {
       for (let i = state.heals.length - 1; i >= 0; i--) {
         const h = state.heals[i];
@@ -2149,7 +2206,16 @@
             p.x = CX + nx * (ARENA_R - p.r - 2);
             p.y = CY + ny * (ARENA_R - p.r - 2);
             p.bounces++;
-          } else gone = true;
+          } else {
+            if (p.special === "waterSplash" && !p.splashed) {
+              p.splashed = true;
+              for (let k = 0; k < 3; k++) {
+                const a = Math.atan2(p.y - CY, p.x - CX) + (k - 1) * .34;
+                state.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 230, vy: Math.sin(a) * 230, r: 6, shape: "water", life: .55, traveled: 0, range: 180, owner: p.owner, target: p.target, damage: Math.max(1, Math.round(p.damage * .5)), status: { water: 1 }, special: "none", bounces: 0, color: "#69c8ff", arm: .02, age: 0, src: p.src });
+              }
+            }
+            gone = true;
+          }
         }
         const target = nearestEnemyBody(p.owner, p.x, p.y);
         if (!gone && armed && target && target.slot !== p.owner && dist(p.x, p.y, target.x, target.y) < target.radius + p.r) {
@@ -2178,6 +2244,12 @@
           gone = true;
         }
         if (gone) {
+          if (p.special === "staff") {
+            state.staffs.push({ x: p.x, y: p.y, angle: 0, life: 5, owner: p.owner, target: p.target, damage: p.damage, radius: 58, src: p.src, tick: 0 });
+          }
+          if (p.special === "flask" && p.src) {
+            spawnTrapAt(p.src, fighter(p.target) || p.src, p.x, p.y, { damage: p.damage, radius: p.flaskRadius || 58, delay: 0, status: p.status });
+          }
           if (p.rabbit && !p.hit && p.src) {
             const owner = p.src;
             spawnAlly(owner, "rabbitClone", 10, p.x, p.y, { radius: 10, speed: 170, head: owner.head, img: owner.img, damage: 5 });
@@ -2315,7 +2387,7 @@
       } else if (a.kind === "worm" && a.atkCd <= 0) {
         const target = nearestEnemyBody(a.slot, a.x, a.y);
         if (target) {
-          damage(target, 10, "#d8ffb0", a);
+          damage(target, 5, "#d8ffb0", a);
           const owner = fighter(a.slot);
           if (owner && a.lifestealOwner) owner.hp = Math.min(owner.maxHp, owner.hp + 5);
         }
@@ -2324,10 +2396,6 @@
         const target = nearestEnemyBody(a.slot, a.x, a.y);
         if (target) spawnShots(a, target, { count: 1, aim: "current", damage: 12, speed: 260, shape: "claw", r: 12, range: 520 });
         a.atkCd = 2.2;
-      } else if (a.kind === "illusion" && a.atkCd <= 0) {
-        const target = nearestEnemyBody(a.slot, a.x, a.y);
-        if (target) spawnShots(a, target, { count: 1, aim: "current", damage: 8, speed: 300, shape: "needle", range: 520 });
-        a.atkCd = 2;
       }
     }
 
@@ -2440,6 +2508,15 @@
       if (!a || !b || state.phase !== "fight") return;
       if (state.timeStop > 0 && a.p.id !== "ruka-4-1" && b.p.id !== "ruka-4-1") return;
       if (a.noCollision || b.noCollision) return;
+      if (a.fly > 0 || b.fly > 0) {
+        const d0 = dist(a.x, a.y, b.x, b.y), min0 = a.radius + b.radius;
+        if (d0 < min0 && a.collCd <= 0 && b.collCd <= 0) {
+          a.collCd = b.collCd = .45;
+          if (a.fly > 0) damage(b, collisionPower(a), "#a9e8c7", a);
+          if (b.fly > 0) damage(a, collisionPower(b), "#a9e8c7", b);
+        }
+        return;
+      }
       const d = dist(a.x, a.y, b.x, b.y);
       const min = a.radius + b.radius;
       if (d < min && d > 0.001) {
@@ -2533,6 +2610,10 @@
         }
         return;
       }
+      if (state.phase === "fight" && (!sideAlive("a") || !sideAlive("b"))) {
+        finishRound(sideAlive("a") ? "a" : "b");
+        return;
+      }
       if (state.phase === "roundEnd") {
         state.roundEndTimer -= dt;
         if (state.roundEndTimer <= 0) {
@@ -2562,6 +2643,8 @@
         if (ally.teammate) updateFighter(ally, nearestEnemyBody(ally.slot, ally.x, ally.y), dt);
         else updateAlly(ally, dt);
       }
+      updateStaffs(dt);
+      updateMaterials(dt);
       updateHeals(dt);
       updateProjectiles(dt);
       updateLasers(dt);
@@ -2630,6 +2713,31 @@
       ctx.font = "600 15px 'Microsoft YaHei',sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("GRAND NOAH", CX, CY + 5);
+    }
+
+    function drawStaffs() {
+      for (const st of state.staffs) {
+        ctx.save(); ctx.translate(st.x, st.y); ctx.rotate(st.angle);
+        ctx.strokeStyle = "rgba(255,220,120,.85)"; ctx.shadowColor = "#ffcf5a"; ctx.shadowBlur = 18;
+        ctx.lineWidth = 8; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(-38, 0); ctx.lineTo(38, 0); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,248,210,.8)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-30, -7); ctx.lineTo(30, 7); ctx.stroke();
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(st.x, st.y, st.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,210,110,.18)"; ctx.lineWidth = 2; ctx.stroke();
+      }
+    }
+
+    function drawMaterials() {
+      const colors = { gold: "#ffe27a", mercury: "#a9d8ff", stone: "#ff9ee8" };
+      for (const m of state.materials) {
+        ctx.save();
+        ctx.translate(m.x, m.y); ctx.rotate(performance.now() / 900);
+        ctx.fillStyle = colors[m.kind]; ctx.shadowColor = colors[m.kind]; ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(9, 0); ctx.lineTo(0, 11); ctx.lineTo(-9, 0); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
     }
 
     function drawTraps() {
@@ -2870,6 +2978,39 @@
       const x = f.x, y = f.y, r = f.radius;
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
+
+      // 吐息 / 蓄力爆炸预警 / 识破 / 四精灵 / 炼金材料
+      if (f.p.id === "thrgod-4-2" && f.breath > 0) {
+        const range = Math.min(ARENA_R * .8, 120 + (3 - f.breath) * 110), half = (10 + (3 - f.breath) * 13) * Math.PI / 180;
+        const grad = ctx.createRadialGradient(x, y, 10, x, y, range);
+        grad.addColorStop(0, "rgba(255,240,150,.55)");
+        grad.addColorStop(.55, "rgba(255,120,50,.32)");
+        grad.addColorStop(1, "rgba(255,60,30,0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, range, f.breathAngle - half, f.breathAngle + half); ctx.closePath(); ctx.fill();
+      }
+      if (f.explode > 0) {
+        const rr = ARENA_R / 2;
+        const pulse = .18 + Math.abs(Math.sin(performance.now() / 90)) * .22;
+        ctx.strokeStyle = "rgba(255,120,180," + pulse + ")"; ctx.lineWidth = 5;
+        ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(255,80,160,.06)"; ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill();
+      }
+      const labels = [];
+      if (f.insight > 0) labels.push("识破×" + f.insight);
+      if (f.elems && Object.keys(f.elems).length) labels.push(Object.keys(f.elems).map(e => ({ wind: "风", earth: "土", water: "水", fire: "火" }[e] || e)).join(""));
+      if (f.alchemy) {
+        const a = f.alchemy;
+        if (a.gold) labels.push("金砂×" + a.gold);
+        if (a.mercury) labels.push("水银×" + a.mercury);
+        if (a.stone) labels.push("贤者×" + a.stone);
+      }
+      if (labels.length) {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.font = "700 11px 'Microsoft YaHei',sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = "#ffe66a"; ctx.shadowColor = "#000"; ctx.shadowBlur = 5;
+        ctx.fillText(labels.join(" · "), x, y - r - 14);
+      }
 
       // 蓄力：旋转能量环 + 向心粒子
       if (f.chargeTotal > 0 && f.chargeLeft > 0) {
@@ -3177,7 +3318,7 @@
     }
 
     function drawFighter(f) {
-      if (!f || f.hp <= 0) return;
+      if (!f || f.hp <= 0 || f.invisible) return;
       if (f.kind === "chessEye") {
         ctx.save();
         const r = f.radius + 4;
@@ -3359,6 +3500,8 @@
       drawArena();
       drawHeals();
       drawTraps();
+      drawStaffs();
+      drawMaterials();
       drawFighter(fighter("a"));
       drawFighter(fighter("b"));
       for (const ally of state.allies) if (ally.hp > 0) drawFighter(ally);

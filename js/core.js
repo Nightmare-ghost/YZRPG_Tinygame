@@ -84,7 +84,8 @@
     monster: "yz_monster_v1",
     monsterGuess: "yz_monster_guess_v1",
     memory: "yz_memory_v1",
-    mine: "yz_mine_v1"
+    mine: "yz_mine_v1",
+    race: "yz_race_v1"
   };
 
   /* ---------------- 设置 ---------------- */
@@ -374,6 +375,7 @@
       "dungeon_tower2": "audio/dungeon_tower2.ogg",
       "dungeon_yousai": "audio/dungeon_yousai.ogg",
       "singun_kuroalice": "audio/singun_kuroalice.ogg",
+      "demiurugosu2": "audio/demiurugosu2.ogg",
       "home_zyasin": "audio/home_zyasin.ogg",
       "fieldg2": "audio/fieldg2.ogg",
       "fieldm": "audio/fieldm.ogg",

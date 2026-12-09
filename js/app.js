@@ -6,7 +6,7 @@
   const YZ = global.YZ;
   const { $, $$, util, settings, toast, audio } = YZ;
 
-  const GAME_ORDER = ["cchess", "chess", "suika", "monster", "arena", "memory", "mine"];
+  const GAME_ORDER = ["cchess", "chess", "suika", "monster", "arena", "memory", "mine", "race"];
   const SETUP_GAMES = { cchess: true, chess: true };
   const SIDE_TRACK = {
     red: "dungeon_irias", white: "dungeon_irias",
@@ -450,7 +450,7 @@
     }
     $("#game-setup").hidden = true;
     $("#game-mount").style.display = "";
-    audio.playTrack(id === "monster" ? "scene_comi1" : (id === "suika" ? "ruka" : (id === "arena" ? "boss_chaos5" : (id === "memory" ? "kioku1" : (id === "mine" ? "dungeon_irias" : "ending4-0")))));
+    audio.playTrack(id === "monster" ? "scene_comi1" : (id === "suika" ? "ruka" : (id === "arena" ? "boss_chaos5" : (id === "memory" ? "kioku1" : (id === "mine" ? "demiurugosu2" : (id === "race" ? "dungeon_irias" : "ending4-0"))))));
     audio.sfx("start");
     mountCurrent(id, "", "", "");
   }
@@ -522,7 +522,8 @@
     if (currentScreen === "game" && currentId === "monster") return "scene_comi1";
     if (currentScreen === "game" && currentId === "suika") return "ruka";
     if (currentScreen === "game" && currentId === "memory") return "kioku1";
-    if (currentScreen === "game" && currentId === "mine") return "dungeon_irias";
+    if (currentScreen === "game" && currentId === "mine") return "demiurugosu2";
+    if (currentScreen === "game" && currentId === "race") return "dungeon_irias";
     if (currentScreen === "game" && currentId === "arena") return "boss_chaos5";
     if (currentScreen === "game" && (currentId === "cchess" || currentId === "chess") && setupSide) {
       const f = YZ.factions.get(currentId, setupSide);
@@ -565,7 +566,7 @@
       }, 3200);
       return;
     }
-    [YZ.KEY.cchess, YZ.KEY.chess, YZ.KEY.suika, YZ.KEY.monster, YZ.KEY.monsterGuess, YZ.KEY.mine].forEach(k => YZ.storage.remove(k));
+    [YZ.KEY.cchess, YZ.KEY.chess, YZ.KEY.suika, YZ.KEY.monster, YZ.KEY.monsterGuess, YZ.KEY.mine, YZ.KEY.race].forEach(k => YZ.storage.remove(k));
     btn.dataset.armed = "0";
     btn.textContent = "清除游戏记录";
     refreshStats();

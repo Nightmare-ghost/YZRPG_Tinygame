@@ -83,7 +83,8 @@
     suika: "yz_suika_v1",
     monster: "yz_monster_v1",
     monsterGuess: "yz_monster_guess_v1",
-    memory: "yz_memory_v1"
+    memory: "yz_memory_v1",
+    mine: "yz_mine_v1"
   };
 
   /* ---------------- 设置 ---------------- */

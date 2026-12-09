@@ -1,5 +1,5 @@
 /* ============================================================
-   探索撒巴萨成 · 扫雷
+   探索撒巴萨城 · 扫雷
    ============================================================ */
 (function (global) {
   "use strict";
@@ -33,7 +33,7 @@
     root.innerHTML =
       '<div class="mine-shell">' +
         '<header class="mine-head">' +
-          '<div><p class="kicker">SABASA · MINEFIELD</p><h2>探索撒巴萨成</h2>' +
+          '<div><p class="kicker">SABASA · MINEFIELD</p><h2>探索撒巴萨城</h2>' +
           '<p class="mine-sub">翻开石砖，避开蛭虫。右键或长按标记可疑位置。</p></div>' +
           '<div class="mine-diffs">' +
             Object.keys(DIFFS).map(k => '<button class="mine-diff' + (k === state.diff ? " active" : "") + '" data-diff="' + k + '" type="button">' + DIFFS[k].label + '</button>').join("") +
@@ -270,10 +270,10 @@
     id: "mine",
     no: "07",
     kicker: "FIELD · MINESWEEPER",
-    title: "探索撒巴萨成",
+    title: "探索撒巴萨城",
     subtitle: "翻开石砖，避开蛭虫",
     desc: "以撒巴萨为背景的扫雷。雷图是蛭虫头像，右键或长按标记，清理所有安全石砖即可凯旋。",
-    emblem: '<span class="mine-card-emblem"><img src="img/mine/back.png" alt="探索撒巴萨成"></span>',
+    emblem: '<span class="mine-card-emblem"><img src="img/mine/back.png" alt="探索撒巴萨城"></span>',
     mount,
     cardStat() {
       const s = storage.get(KEY, null) || {};

@@ -24,8 +24,9 @@
 .race-map-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border-radius:8px;border:1px solid rgba(232,196,122,.14);background:rgba(255,255,255,.025);color:#ead8b7;cursor:pointer;transition:.15s;min-width:0}
 .race-map-card:hover{border-color:rgba(232,196,122,.5);background:rgba(232,196,122,.08)}
 .race-map-card.selected{border-color:#f1c25a;background:rgba(232,196,122,.12);box-shadow:inset 0 0 0 1px rgba(255,228,160,.25)}
-.race-map-art{width:100%;height:30px;border-radius:5px;background:linear-gradient(135deg,var(--a),var(--b));opacity:.9;display:block}
+.race-map-thumb{width:100%;height:52px;border-radius:5px;display:block;background:#120b0e;object-fit:cover}
 .race-map-card strong{font-size:9px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.race-map-card{padding:3px}
 .race-map-num{position:absolute;top:2px;right:2px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;background:#e8c47a;color:#26160a;font-size:9px;font-weight:800}
 .race-map-selected{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;min-height:20px}
 .race-map-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:6px;background:rgba(232,196,122,.1);border:1px solid rgba(232,196,122,.24);font-size:8px;color:#f1dcb4}

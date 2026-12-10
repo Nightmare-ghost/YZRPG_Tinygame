@@ -1,40 +1,48 @@
 /* ============================================================
-   祭典竞速 · FESTIVAL RUSH
+   祭典竞速 · FESTIVAL RUSH（多地图拼接版）
    ============================================================ */
 (function (global) {
   "use strict";
   const YZ = global.YZ;
-  const { util, storage, audio } = YZ;
-  const KEY = "yz_race_v1";
-  const W = 960, H = 620;
+  const { util, audio } = YZ;
+  const W = 480, H = 720, SEG_H = 560;
+  const MAX_BALLS = 16, MIN_MAPS = 3, MAX_MAPS = 10;
   const TRACKS = {
     white: "dungeon_irias", black: "fieldm", ruka: "boss_chaosruka2",
     chaos: "singun_kessen_g", heinrich: "dungeon_tower2", sage: "dungeon_yousai", thrgod: "singun_kuroalice"
   };
-  const STAGES = {
-    festival: { name: "灯火祭典", rows: 5, cols: 7, step: 112, top: 110, peg: 17, swing: 0.32 },
-    night: { name: "月下回廊", rows: 6, cols: 8, step: 104, top: 92, peg: 15, swing: 0.52 },
-    ruins: { name: "旧城遗迹", rows: 4, cols: 6, step: 132, top: 132, peg: 22, swing: 0.18 }
-  };
-  const PRESETS = {
-    mixed: { name: "全明星", hint: "所有势力随机 8 球", pick: ps => shuffle(ps.slice()).slice(0, 8) },
-    goddess: { name: "女神祭", hint: "女神 / 鲁卡 / 海因里希", pick: ps => pickSide(ps, ["white", "red"]) },
-    demon: { name: "魔王祭", hint: "邪神 / 卡奥斯 / 智者 / 第三神", pick: ps => pickSide(ps, ["black"]) },
-    new: { name: "新势力", hint: "海因里希 / 智者同盟 / 第三神", pick: ps => shuffle(ps.filter(p => ["heinrich", "sage", "thrgod"].includes(p.chessFaction))).slice(0, 8) }
-  };
+  const MAPS = [
+    { key: "festival", name: "灯火祭典", track: "dungeon_irias", bg: ["#45251f", "#170c10"], accent: "#ffcf72", rows: 4, cols: 6, peg: 16 },
+    { key: "moon", name: "月下回廊", track: "fieldm", bg: ["#22233b", "#0a0b16"], accent: "#b9c7ff", rows: 5, cols: 7, peg: 14 },
+    { key: "ruins", name: "旧城遗迹", track: "singun_kessen_g", bg: ["#3b2a20", "#120d0a"], accent: "#d8a85e", rows: 3, cols: 5, peg: 21 },
+    { key: "leech", name: "蛭虫坑道", track: "boss_chaosruka2", bg: ["#3a141c", "#10060a"], accent: "#ff7080", rows: 5, cols: 6, peg: 18 },
+    { key: "market", name: "黄金市场", track: "ruka", bg: ["#4b3317", "#1b1008"], accent: "#ffd05a", rows: 4, cols: 7, peg: 15 },
+    { key: "harbor", name: "海风码头", track: "dungeon_tower2", bg: ["#153e47", "#071419"], accent: "#7fe4d4", rows: 4, cols: 6, peg: 17 },
+    { key: "star", name: "星降广场", track: "dungeon_yousai", bg: ["#292247", "#0b0818"], accent: "#b6a0ff", rows: 5, cols: 6, peg: 15 },
+    { key: "altar", name: "第三神祭坛", track: "singun_kuroalice", bg: ["#2d1d38", "#0d0713"], accent: "#e1a4ff", rows: 4, cols: 6, peg: 18 },
+    { key: "lava", name: "熔岩工坊", track: "boss_chaos5", bg: ["#4c1b13", "#160605"], accent: "#ff8650", rows: 5, cols: 7, peg: 15 },
+    { key: "ice", name: "冰晶温室", track: "dungeon_irias", bg: ["#163b4b", "#061218"], accent: "#a8edff", rows: 4, cols: 5, peg: 19 },
+    { key: "colosseum", name: "蛮荒斗技场", track: "singun_kessen_g", bg: ["#4a3a27", "#15110c"], accent: "#e3c080", rows: 5, cols: 7, peg: 16 },
+    { key: "sky", name: "天空花园", track: "kioku1", bg: ["#234453", "#08151d"], accent: "#9be8d0", rows: 4, cols: 6, peg: 17 },
+    { key: "deep", name: "深海回廊", track: "fieldg2", bg: ["#102b44", "#040d17"], accent: "#75c8ff", rows: 5, cols: 6, peg: 15 },
+    { key: "candy", name: "糖果街", track: "home_zyasin", bg: ["#4a2039", "#160811"], accent: "#ff9ed0", rows: 3, cols: 6, peg: 20 },
+    { key: "tower", name: "终夜钟楼", track: "demiurugosu2", bg: ["#2d2231", "#0b070d"], accent: "#e6cf9c", rows: 5, cols: 5, peg: 17 }
+  ];
 
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const pickSide = (ps, sides) => shuffle(ps.filter(p => sides.includes(p.side))).slice(0, 8);
   const trackFor = p => p.chessFaction ? (TRACKS[p.chessFaction] || "dungeon_irias") : (p.side === "red" ? "dungeon_irias" : "fieldm");
   const factionOf = p => p.chessFaction || (p.army || "").replace(/军$/, "") || (p.side === "red" ? "女神" : "邪神");
+  const fmtT = t => (Math.max(0, t) / 1000).toFixed(2) + "s";
 
   function mount(root) {
     document.body.classList.add("race-mode");
     const roster = YZ.pieceDB.arenaRoster();
     const state = {
-      stage: "festival", preset: "mixed", phase: "setup", paused: false, over: false,
-      balls: [], pegs: [], raf: 0, last: 0, startAt: 0, elapsed: 0,
-      finishOrder: [], winner: null, winnerTrack: "", token: 0
+      phase: "setup", paused: false, over: false,
+      maps: [], balls: [], selectedBalls: [], pegs: [],
+      camera: 0, cameraTarget: 0, raf: 0, last: 0, elapsed: 0, ringTime: 0,
+      finishOrder: [], winner: null, winnerTrack: "", currentTrack: "", mapIndex: 0,
+      setupTrack: "", token: 0
     };
     const headCache = {};
     const imgFor = src => {
@@ -45,32 +53,184 @@
 
     root.innerHTML =
       '<div class="race-shell">' +
-        '<header class="race-head"><div><p class="kicker">FESTIVAL RUSH · FACTION RACE</p><h2>祭典竞速</h2>' +
-        '<p class="race-sub">八颗棋子从祭典高台落下，穿过灯火与障碍，最先抵达终点者胜。所有球数值完全相同，只比路线与运气。</p></div></header>' +
-        '<div class="race-setup">' +
-          '<label class="race-field"><span>关卡组合</span><select id="race-stage">' +
-            Object.keys(STAGES).map(k => '<option value="' + k + '">' + STAGES[k].name + "</option>").join("") + '</select></label>' +
-          '<label class="race-field"><span>参与成员</span><select id="race-preset">' +
-            Object.keys(PRESETS).map(k => '<option value="' + k + '">' + PRESETS[k].name + " · " + PRESETS[k].hint + "</option>").join("") + '</select></label>' +
-          '<div class="race-btns"><button class="race-btn primary" id="race-start" type="button">开始竞速</button>' +
-            '<button class="race-btn" id="race-shuffle" type="button">换一批</button></div>' +
+        '<header class="race-head"><div><p class="kicker">FESTIVAL RUSH · MULTI-STAGE RACE</p><h2>祭典竞速</h2>' +
+          '<p class="race-sub">把 3–10 张地图拼成赛道，3–16 颗棋子同时从环中起跑。谁先抵达最下层，谁就抢到祭典的麦。</p></div>' +
+          '<div class="race-music" id="race-music">♫ 开局随机曲</div>' +
+        '</header>' +
+        '<div class="race-setup" id="race-setup">' +
+          '<section class="race-panel race-map-panel">' +
+            '<div class="race-panel-head"><h3>地图顺序</h3><span id="race-order" class="race-order-label">0 张</span></div>' +
+            '<div class="race-map-list" id="race-map-list"></div>' +
+            '<div class="race-map-selected" id="race-map-selected"></div>' +
+            '<div class="race-setup-tools"><button class="race-btn" data-map-random="3" type="button">随机 3</button>' +
+              '<button class="race-btn" data-map-random="5" type="button">随机 5</button>' +
+              '<button class="race-btn" data-map-random="8" type="button">随机 8</button>' +
+              '<button class="race-btn" data-map-clear type="button">清空</button></div>' +
+            '<p class="race-hint">点击地图加入/移除顺序。至少 3 张，最多 10 张；顺序就是从上到下的赛道。</p>' +
+          '</section>' +
+          '<section class="race-panel race-ball-panel">' +
+            '<div class="race-panel-head"><h3>选择球</h3><b id="race-count">0 / 16</b></div>' +
+            '<div class="race-ball-grid" id="race-ball-grid"></div>' +
+            '<div class="race-setup-tools"><button class="race-btn" data-ball-random="8" type="button">随机 8</button>' +
+              '<button class="race-btn" data-ball-random="16" type="button">随机 16</button>' +
+              '<button class="race-btn" data-ball-clear type="button">清空</button></div>' +
+            '<p class="race-hint">最多 16 颗。所有球的数值完全相同，只带自己的头像和阵营曲。</p>' +
+          '</section>' +
+          '<div class="race-setup-footer"><button class="race-btn primary" id="race-start-setup" type="button">开始竞速</button><span id="race-ready-note">至少 3 张地图与 3 颗球</span></div>' +
         '</div>' +
-        '<div class="race-hud"><span>赛程 <b id="race-time">0.0s</b></span><span>到达 <b id="race-done">0 / 8</b></span><span id="race-note">选择关卡后开始</span></div>' +
-        '<div class="race-stage"><canvas id="race-canvas" aria-label="祭典竞速比赛画面"></canvas>' +
-          '<div class="race-overlay" id="race-overlay" hidden></div></div>' +
-        '<p class="race-hint">所有参赛球使用相同重力、体积与弹性。终点线在画面最下方，触线顺序决定排名。</p>' +
+        '<div class="race-play" id="race-play" hidden>' +
+          '<div class="race-hud"><span>赛程 <b id="race-time">0.00s</b></span><span>到达 <b id="race-done">0 / 0</b></span><span id="race-map-label">起点</span></div>' +
+          '<div class="race-stage" id="race-stage"><canvas id="race-canvas" aria-label="祭典竞速多地图赛道"></canvas>' +
+            '<div class="race-overlay" id="race-overlay" hidden></div></div>' +
+          '<div class="race-play-tools"><button class="race-btn primary" id="race-start" type="button">开始</button>' +
+            '<button class="race-btn" id="race-back" type="button">返回选图</button></div>' +
+        '</div>' +
       '</div>';
 
+    const setupEl = root.querySelector("#race-setup");
+    const playEl = root.querySelector("#race-play");
+    const mapListEl = root.querySelector("#race-map-list");
+    const mapSelectedEl = root.querySelector("#race-map-selected");
+    const orderEl = root.querySelector("#race-order");
+    const ballGridEl = root.querySelector("#race-ball-grid");
+    const countEl = root.querySelector("#race-count");
+    const musicEl = root.querySelector("#race-music");
+    const overlay = root.querySelector("#race-overlay");
     const canvas = root.querySelector("#race-canvas");
     const ctx = canvas.getContext("2d");
-    const stageSel = root.querySelector("#race-stage");
-    const presetSel = root.querySelector("#race-preset");
-    const overlay = root.querySelector("#race-overlay");
     const timeEl = root.querySelector("#race-time");
     const doneEl = root.querySelector("#race-done");
-    const noteEl = root.querySelector("#race-note");
+    const mapLabelEl = root.querySelector("#race-map-label");
+
+    function randomSetupTrack() {
+      state.setupTrack = MAPS[Math.floor(Math.random() * MAPS.length)].track;
+      audio.playTrack(state.setupTrack);
+      musicEl.textContent = "♫ 开局曲 · " + state.setupTrack;
+    }
+
+    function renderMapList() {
+      mapListEl.innerHTML = MAPS.map((m, i) => {
+        const pos = state.maps.indexOf(i);
+        return '<button class="race-map-card' + (pos >= 0 ? " selected" : "") + '" type="button" data-map="' + i + '">' +
+          '<span class="race-map-art" style="--a:' + m.accent + ';--b:' + m.bg[0] + '"></span>' +
+          '<strong>' + m.name + '</strong>' +
+          (pos >= 0 ? '<b class="race-map-num">' + (pos + 1) + '</b>' : "") +
+          '</button>';
+      }).join("");
+      mapSelectedEl.innerHTML = state.maps.length
+        ? state.maps.map((mi, i) => '<span class="race-map-chip"><b>' + (i + 1) + '</b>' + MAPS[mi].name + '</span>').join("")
+        : '<span class="race-map-empty">尚未选择地图</span>';
+      orderEl.textContent = state.maps.length + " 张";
+      root.querySelectorAll("[data-map]").forEach(btn => btn.addEventListener("click", () => {
+        const i = Number(btn.dataset.map), pos = state.maps.indexOf(i);
+        if (pos >= 0) state.maps.splice(pos, 1);
+        else if (state.maps.length < MAX_MAPS) state.maps.push(i);
+        else { audio.sfx("lose"); return; }
+        renderMapList(); updateStartState(); audio.sfx("click");
+      }));
+    }
+
+    function renderBalls() {
+      const selected = new Set(state.selectedBalls);
+      ballGridEl.innerHTML = roster.map(p => {
+        const on = selected.has(p.key);
+        return '<button class="race-ball-card' + (on ? " selected" : "") + '" type="button" data-ball="' + p.key + '" title="' + util.escapeHtml(p.displayName || p.name) + '">' +
+          '<img src="' + (p.head || "") + '" alt="">' + (on ? '<b class="race-ball-check">✓</b>' : "") + '</button>';
+      }).join("");
+      countEl.textContent = state.selectedBalls.length + " / " + MAX_BALLS;
+      ballGridEl.querySelectorAll("[data-ball]").forEach(btn => btn.addEventListener("click", () => {
+        const key = btn.dataset.ball, pos = state.selectedBalls.indexOf(key);
+        if (pos >= 0) state.selectedBalls.splice(pos, 1);
+        else if (state.selectedBalls.length < MAX_BALLS) state.selectedBalls.push(key);
+        else { audio.sfx("lose"); return; }
+        renderBalls(); updateStartState(); audio.sfx("click");
+      }));
+      updateStartState();
+    }
+
+    function updateStartState() {
+      const ok = state.maps.length >= MIN_MAPS && state.selectedBalls.length >= 3;
+      const btn = root.querySelector("#race-start-setup");
+      if (btn) { btn.disabled = !ok; btn.textContent = ok ? "开始竞速" : "至少 3 图 / 3 球"; }
+      const note = root.querySelector("#race-ready-note");
+      if (note) note.textContent = state.maps.length + " 张地图 · " + state.selectedBalls.length + " 颗球";
+    }
+
+    function pickRandomBalls(n) {
+      state.selectedBalls = shuffle(roster.slice()).slice(0, n).map(p => p.key);
+      renderBalls();
+    }
+
+    function pickRandomMaps(n) {
+      const idx = shuffle(MAPS.map((_, i) => i)).slice(0, n);
+      state.maps = idx;
+      renderMapList(); updateStartState();
+    }
+
+    // 默认 3 图 + 8 球
+    state.maps = shuffle(MAPS.map((_, i) => i)).slice(0, 3);
+    pickRandomBalls(8);
+    renderMapList();
+    randomSetupTrack();
+    updateStartState();
+
+    root.querySelectorAll("[data-map-random]").forEach(b => b.addEventListener("click", () => { pickRandomMaps(Number(b.dataset.mapRandom)); audio.sfx("click"); }));
+    root.querySelector("[data-map-clear]").addEventListener("click", () => { state.maps = []; renderMapList(); updateStartState(); });
+    root.querySelectorAll("[data-ball-random]").forEach(b => b.addEventListener("click", () => { pickRandomBalls(Number(b.dataset.ballRandom)); audio.sfx("click"); }));
+    root.querySelector("[data-ball-clear]").addEventListener("click", () => { state.selectedBalls = []; renderBalls(); });
+    root.querySelector("#race-back").addEventListener("click", () => {
+      cancelAnimationFrame(state.raf); state.raf = 0; state.phase = "setup"; state.over = false;
+      playEl.hidden = true; setupEl.hidden = false; state.paused = false;
+    });
+
+    function buildTrack() {
+      state.pegs = [];
+      state.maps.forEach((mi, si) => {
+        const m = MAPS[mi], base = si * SEG_H;
+        const rows = m.rows, cols = m.cols;
+        for (let r = 0; r < rows; r++) {
+          const y = base + 110 + r * 106;
+          const off = (r % 2 ? 1 : 0);
+          for (let c = 0; c < cols; c++) {
+            const x = W / (cols + 1) * (c + 1 + off * .5);
+            state.pegs.push({ x: Math.min(W - 24, x), y, r: m.peg, map: si });
+          }
+        }
+        // 每个地图底部两颗大号缓冲灯
+        state.pegs.push({ x: 86 + si % 2 * 34, y: base + SEG_H - 46, r: 25, map: si });
+        state.pegs.push({ x: W - 86 - si % 2 * 34, y: base + SEG_H - 46, r: 25, map: si });
+      });
+    }
+
+    function startRace() {
+      if (state.maps.length < MIN_MAPS || state.selectedBalls.length < 3) return;
+      const picked = state.selectedBalls.map(k => roster.find(p => p.key === k)).filter(Boolean);
+      if (!picked.length) return;
+      state.balls = picked.map((p, i) => ({
+        p, x: 0, y: 0, vx: 0, vy: 0, r: 16, img: imgFor(p.head || ""),
+        color: p.side === "red" ? "#f4c74e" : "#a97ae8", finished: false, rank: 0, time: 0, angle: i * Math.PI * 2 / picked.length
+      }));
+      state.selectedBalls = picked.map(p => p.key);
+      buildTrack();
+      state.phase = "ring"; state.over = false; state.paused = false; state.elapsed = 0;
+      state.ringTime = 0; state.finishOrder = []; state.winner = null; state.winnerTrack = "";
+      state.camera = 0; state.cameraTarget = 0; state.currentTrack = "";
+      state.last = 0; state.token++;
+      setupEl.hidden = true; playEl.hidden = false; overlay.hidden = true; overlay.innerHTML = "";
+      root.querySelector("#race-start").textContent = "比赛中…";
+      root.querySelector("#race-start").disabled = true;
+      mapLabelEl.textContent = "环中抽签";
+      cancelAnimationFrame(state.raf);
+      resize();
+      state.raf = requestAnimationFrame(loop);
+      audio.playTrack(MAPS[state.maps[0]].track);
+      state.currentTrack = MAPS[state.maps[0]].track;
+      musicEl.textContent = "♫ " + MAPS[state.maps[0]].name + " · " + state.currentTrack;
+      audio.sfx("start");
+    }
 
     function resize() {
+      if (!playEl || playEl.hidden) return;
       const box = canvas.parentElement.getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.max(1, Math.round(box.width * dpr));
@@ -80,77 +240,48 @@
       ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     }
 
-    function makePegs(stageKey) {
-      const st = STAGES[stageKey], pegs = [];
-      for (let r = 0; r < st.rows; r++) {
-        const y = st.top + r * st.step;
-        const cols = st.cols - (r % 2 ? 1 : 0);
-        const gap = W / (cols + 1);
-        for (let c = 0; c < cols; c++) {
-          const x = gap * (c + 1) + (r % 2 ? gap * .5 : 0);
-          pegs.push({ x, y, r: st.peg + (st.swing ? Math.sin(r * 1.3 + c) * 2 : 0), stage: stageKey });
-        }
-      }
-      return pegs;
-    }
-
-    function resetBalls() {
-      const preset = PRESETS[state.preset] || PRESETS.mixed;
-      const picked = preset.pick(roster);
-      const n = picked.length || 8;
-      state.balls = picked.map((p, i) => ({
-        p, x: W * (i + 1) / (n + 1), y: -40 - i * 5, vx: (Math.random() - .5) * 90,
-        vy: 0, r: 17, img: imgFor(p.head || ""), color: p.side === "red" ? "#f4c74e" : "#a97ae8",
-        finished: false, rank: 0, time: 0, angle: Math.random() * Math.PI * 2
-      }));
-      state.pegs = makePegs(state.stage);
-      state.finishOrder = []; state.winner = null; state.winnerTrack = ""; state.over = false;
-      state.phase = "setup"; state.elapsed = 0; state.startAt = 0;
-      overlay.hidden = true; overlay.innerHTML = "";
-      timeEl.textContent = "0.0s"; doneEl.textContent = "0 / " + state.balls.length;
-      noteEl.textContent = STAGES[state.stage].name + " · " + PRESETS[state.preset].name + " · 等待开始";
-      draw();
-    }
-
-    function startRace() {
-      if (!state.balls.length) resetBalls();
-      state.phase = "racing"; state.over = false; state.paused = false;
-      state.elapsed = 0; state.startAt = performance.now();
-      state.balls.forEach((b, i) => {
-        b.finished = false; b.rank = 0; b.time = 0;
-        b.x = W * (i + 1) / (state.balls.length + 1);
-        b.y = -40 - i * 6; b.vx = (Math.random() - .5) * 110; b.vy = 0;
-      });
-      overlay.hidden = true; overlay.innerHTML = "";
-      noteEl.textContent = STAGES[state.stage].name + " · " + PRESETS[state.preset].name + " · 比赛进行中";
-      audio.sfx("start");
-      state.last = 0;
-      cancelAnimationFrame(state.raf);
-      state.raf = requestAnimationFrame(loop);
-    }
-
     function loop(ts) {
-      if (state.phase !== "racing" || state.paused) return;
+      if (state.paused || state.over) return;
       if (!state.last) state.last = ts;
-      const dt = Math.min(.033, (ts - state.last) / 1000) || .016;
+      const dt = Math.min(.034, (ts - state.last) / 1000) || .016;
       state.last = ts;
-      state.elapsed = (ts - state.startAt) / 1000;
-      update(dt);
+      state.elapsed += dt * 1000;
+      if (state.phase === "ring") {
+        state.ringTime += dt;
+        const k = Math.min(1, state.ringTime / 1.35);
+        for (const b of state.balls) {
+          const a = b.angle + state.ringTime * 3.4;
+          const rad = 72 * (1 - k * .55);
+          b.x = W / 2 + Math.cos(a) * rad;
+          b.y = 96 + Math.sin(a) * rad * .56;
+          b.vx = Math.cos(a + Math.PI / 2) * 160;
+          b.vy = Math.sin(a + Math.PI / 2) * 160;
+        }
+        if (state.ringTime >= 1.35) {
+          state.phase = "racing"; state.last = 0;
+          for (const b of state.balls) {
+            b.x = W / 2 + (Math.random() - .5) * 180;
+            b.y = 82 + (Math.random() - .5) * 30;
+            b.vx = (Math.random() - .5) * 260;
+            b.vy = 40 + Math.random() * 80;
+          }
+        }
+      } else if (state.phase === "racing") {
+        update(dt);
+      }
       draw();
-      if (state.phase === "racing") state.raf = requestAnimationFrame(loop);
+      if (!state.over) state.raf = requestAnimationFrame(loop);
     }
 
     function update(dt) {
-      const st = STAGES[state.stage];
-      const t = state.elapsed;
+      const total = state.maps.length * SEG_H;
+      const t = state.elapsed / 1000;
       for (const b of state.balls) {
         if (b.finished) continue;
-        b.vy += (520 + Math.max(0, t - 4) * 150) * dt;
-        b.y += b.vy * dt;
-        b.x += b.vx * dt;
-        b.angle += dt * 3;
-        if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * .75; }
-        if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * .75; }
+        b.vy += (520 + Math.max(0, t - 6) * 160) * dt;
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * .7; }
+        if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * .7; }
         for (const peg of state.pegs) {
           const dx = b.x - peg.x, dy = b.y - peg.y, d = Math.hypot(dx, dy), min = b.r + peg.r;
           if (d < min && d > .001) {
@@ -158,15 +289,15 @@
             b.x = peg.x + nx * (min + 1); b.y = peg.y + ny * (min + 1);
             const vn = b.vx * nx + b.vy * ny;
             if (vn < 0) {
-              b.vx -= 2 * vn * nx * .68; b.vy -= 2 * vn * ny * .68;
-              b.vx += (Math.random() - .5) * 65;
-              b.vy = Math.max(90, Math.min(520, b.vy));
+              b.vx -= 2 * vn * nx * .62; b.vy -= 2 * vn * ny * .62;
+              b.vx += (Math.random() - .5) * 70;
+              b.vy = Math.max(100, Math.min(560, b.vy));
             }
           }
         }
-        if (t > 5 && Math.random() < .02) b.vx += (Math.random() - .5) * 140;
-        if (b.y > H - 44 && !b.finished) finishBall(b);
+        if (b.y >= total - 24 && !b.finished) finishBall(b);
       }
+      // 球与球
       for (let i = 0; i < state.balls.length; i++) for (let j = i + 1; j < state.balls.length; j++) {
         const a = state.balls[i], c = state.balls[j];
         if (a.finished || c.finished) continue;
@@ -178,148 +309,162 @@
           if (va > vc) { a.vx -= (va - vc) * nx; a.vy -= (va - vc) * ny; c.vx += (va - vc) * nx; c.vy += (va - vc) * ny; }
         }
       }
-      timeEl.textContent = Math.max(0, state.elapsed).toFixed(1) + "s";
+      state.cameraTarget = Math.max(0, Math.min(total - H, Math.max(...state.balls.map(b => b.y)) - H * .42));
+      state.camera += (state.cameraTarget - state.camera) * Math.min(1, dt * 4.5);
+      // 最下方仍在地图中的活球所在图 → 实时换曲
+      const active = Math.max(0, ...state.balls.filter(b => !b.finished).map(b => Math.min(state.maps.length - 1, Math.floor(b.y / SEG_H))));
+      if (state.phase === "racing" && active !== state.mapIndex) {
+        state.mapIndex = active;
+        const tr = MAPS[state.maps[active]].track;
+        if (tr !== state.currentTrack) {
+          state.currentTrack = tr; audio.playTrack(tr);
+          musicEl.textContent = "♫ " + MAPS[state.maps[active]].name + " · " + tr;
+          mapLabelEl.textContent = (active + 1) + " / " + state.maps.length + " · " + MAPS[state.maps[active]].name;
+          audio.sfx("check");
+        }
+      }
+      timeEl.textContent = fmtT(state.elapsed);
       doneEl.textContent = state.finishOrder.length + " / " + state.balls.length;
-      if (state.finishOrder.length === state.balls.length && !state.over) endRace();
-      if (state.winner && !state.over && state.elapsed - state.winner.time > 3) {
+      if (state.winner && !state.over && state.elapsed - state.winner.time > 2500) {
         for (const b of state.balls) if (!b.finished) finishBall(b);
         endRace();
       }
-      if (state.elapsed > 30 && !state.over) {
+      if (state.elapsed > 45000 && !state.over) {
         for (const b of state.balls) if (!b.finished) finishBall(b);
-        if (!state.over) endRace();
+        endRace();
       }
     }
 
     function finishBall(b) {
       if (b.finished) return;
-      b.finished = true; b.y = H - 44; b.vy = 0;
-      b.time = Math.max(0, state.elapsed);
+      b.finished = true; b.y = state.maps.length * SEG_H - 24; b.vy = 0;
+      b.time = state.elapsed;
       state.finishOrder.push(b); b.rank = state.finishOrder.length;
       if (!state.winner) {
         state.winner = b; state.winnerTrack = trackFor(b.p);
         audio.playTrack(state.winnerTrack);
-        audio.sfx("win");
       }
-      if (state.finishOrder.length === state.balls.length) endRace();
     }
 
     function endRace() {
       if (state.over) return;
-      state.over = true; state.phase = "result";
-      state.raf = 0;
-      noteEl.textContent = "比赛结束 · " + (state.winner ? (state.winner.p.displayName || state.winner.p.name) + " 获胜" : "无胜者");
+      state.over = true; state.phase = "result"; state.raf = 0;
+      root.querySelector("#race-start").disabled = false;
+      root.querySelector("#race-start").textContent = "再来一次";
+      if (state.winner) audio.playTrack(state.winnerTrack);
       showResult();
     }
 
     function showResult() {
       if (!state.winner) return;
-      const w = state.winner;
-      const list = state.finishOrder.map((b, i) =>
-        '<div class="race-result-row"><b>' + (i + 1) + '</b><img src="' + (b.p.head || "") + '" alt="">' +
-        '<span>' + util.escapeHtml(b.p.displayName || b.p.name) + ' · ' + b.time.toFixed(2) + 's</span></div>'
+      const w = state.winner, list = state.finishOrder.map((b, i) =>
+        '<div class="race-result-row"><b>' + (i + 1) + '</b><img src="' + (b.p.head || "") + '" alt=""><span>' + util.escapeHtml(b.p.displayName || b.p.name) + ' · ' + fmtT(b.time) + '</span></div>'
       ).join("");
       overlay.hidden = false;
-      overlay.innerHTML =
-        '<div class="race-result"><p class="kicker">FESTIVAL CHAMPION</p>' +
-        '<div class="race-champion"><img src="' + (w.p.head || "") + '" alt=""><div><h3>祭典冠军</h3>' +
-        '<p class="race-result-name">' + util.escapeHtml(w.p.displayName || w.p.name) + '</p></div></div>' +
-        '<p class="race-result-meta">' + util.escapeHtml(factionOf(w.p)) + ' · ' + w.time.toFixed(2) + 's · 冠军曲 ' + state.winnerTrack + '</p>' +
+      overlay.innerHTML = '<div class="race-result"><p class="kicker">FESTIVAL CHAMPION</p>' +
+        '<div class="race-champion"><img src="' + (w.p.head || "") + '" alt=""><div><h3>祭典冠军</h3><p class="race-result-name">' +
+        util.escapeHtml(w.p.displayName || w.p.name) + '</p></div></div>' +
+        '<p class="race-result-meta">' + util.escapeHtml(factionOf(w.p)) + ' · ' + fmtT(w.time) + ' · ' + state.maps.length + ' 张地图 · 冠军曲 ' + state.winnerTrack + '</p>' +
         '<div class="race-result-list">' + list + '</div>' +
         '<div class="race-result-actions"><button class="race-btn primary" data-race-again type="button">再来一场</button>' +
-        '<button class="race-btn" data-race-new type="button">换一批球</button></div></div>';
+        '<button class="race-btn" data-race-back type="button">换地图/球</button></div></div>';
       overlay.querySelector("[data-race-again]").addEventListener("click", startRace);
-      overlay.querySelector("[data-race-new]").addEventListener("click", () => { resetBalls(); startRace(); });
+      overlay.querySelector("[data-race-back]").addEventListener("click", () => {
+        overlay.hidden = true; playEl.hidden = true; setupEl.hidden = false; state.phase = "setup";
+      });
     }
 
     function draw() {
       ctx.clearRect(0, 0, W, H);
-      drawBackdrop();
-      for (const p of state.pegs) {
-        ctx.save(); ctx.shadowColor = "#ffcf72"; ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(240,190,105,.85)"; ctx.fill();
-        ctx.strokeStyle = "rgba(255,244,205,.85)"; ctx.lineWidth = 2; ctx.stroke();
+      const total = state.maps.length * SEG_H;
+      const cam = Math.max(0, Math.min(total - H, state.camera));
+      const visible = state.maps.map((mi, i) => i).filter(i => (i + 1) * SEG_H > cam && i * SEG_H < cam + H);
+      for (const si of visible) {
+        const m = MAPS[state.maps[si]], y0 = si * SEG_H - cam;
+        const g = ctx.createLinearGradient(0, y0, 0, y0 + SEG_H);
+        g.addColorStop(0, m.bg[0]); g.addColorStop(1, m.bg[1]);
+        ctx.fillStyle = g; ctx.fillRect(0, y0, W, SEG_H);
+        ctx.save(); ctx.globalAlpha = .75; ctx.fillStyle = m.accent;
+        ctx.font = "700 12px 'Microsoft YaHei',sans-serif"; ctx.textAlign = "center";
+        ctx.fillText((si + 1) + " · " + m.name, W / 2, y0 + 26);
+        ctx.strokeStyle = m.accent; ctx.globalAlpha = .18; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(20, y0 + 36); ctx.lineTo(W - 20, y0 + 36); ctx.stroke();
         ctx.restore();
       }
-      const order = state.finishOrder;
-      for (const b of state.balls) {
-        if (b.finished) continue;
-        drawBall(b);
+      for (const p of state.pegs) {
+        const y = p.y - cam;
+        if (y < -30 || y > H + 30) continue;
+        ctx.save(); ctx.shadowColor = "#ffcf72"; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(p.x, y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(238,184,100,.86)"; ctx.fill();
+        ctx.strokeStyle = "rgba(255,247,215,.85)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
       }
-      for (const b of order) drawBall(b, true);
-      drawFinish();
+      if (state.phase === "ring") drawRing();
+      for (const b of state.balls) if (!b.finished) drawBall(b, b.y - cam);
+      for (const b of state.finishOrder) drawBall(b, b.y - cam, true);
+      drawFinish(total - cam);
     }
 
-    function drawBackdrop() {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, "#351b1d"); g.addColorStop(.55, "#190d12"); g.addColorStop(1, "#0a0608");
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      for (let i = 0; i < 9; i++) {
-        const x = (i + .5) * W / 9, y = 44 + (i % 3) * 20;
-        ctx.fillStyle = "rgba(255,190,105,.18)"; ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(232,196,122,.13)"; ctx.beginPath(); ctx.moveTo(x, 14); ctx.lineTo(x, y); ctx.stroke();
-      }
-      ctx.fillStyle = "rgba(255,230,180,.06)";
-      ctx.font = "700 13px 'Microsoft YaHei',sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("FESTIVAL RUSH", W / 2, 24);
+    function drawRing() {
+      ctx.save(); ctx.translate(W / 2, 96); ctx.rotate(state.ringTime * 1.8);
+      ctx.strokeStyle = "rgba(255,225,150,.85)"; ctx.lineWidth = 3; ctx.shadowColor = "#ffe6a0"; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.ellipse(0, 0, 82, 48, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([8, 10]); ctx.beginPath(); ctx.ellipse(0, 0, 66, 38, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     }
 
-    function drawBall(b, finished) {
-      ctx.save(); ctx.translate(b.x, b.y);
+    function drawBall(b, y, finished) {
+      if (y < -40 || y > H + 40) return;
+      ctx.save(); ctx.translate(b.x, y);
       ctx.shadowColor = b.color; ctx.shadowBlur = finished ? 22 : 12;
       ctx.beginPath(); ctx.arc(0, 0, b.r + 3, 0, Math.PI * 2); ctx.strokeStyle = b.color; ctx.lineWidth = 3; ctx.stroke();
       ctx.save(); ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.clip();
-      const im = b.img;
-      if (im && im.complete && im.naturalWidth) ctx.drawImage(im, -b.r, -b.r, b.r * 2, b.r * 2);
+      if (b.img && b.img.complete && b.img.naturalWidth) ctx.drawImage(b.img, -b.r, -b.r, b.r * 2, b.r * 2);
       else { ctx.fillStyle = b.color; ctx.fillRect(-b.r, -b.r, b.r * 2, b.r * 2); }
       ctx.restore();
-      ctx.shadowBlur = 0; ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.font = "700 9px 'Microsoft YaHei',sans-serif"; ctx.textAlign = "center";
+      ctx.shadowBlur = 0; ctx.font = "700 8px 'Microsoft YaHei',sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(0,0,0,.6)";
       const nm = String(b.p.displayName || b.p.name || "").replace(/[（(].*$/, "");
-      ctx.fillText(nm.length > 7 ? nm.slice(0, 7) + "…" : nm, 0, b.r + 11);
-      if (finished && b.rank) {
-        ctx.fillStyle = "#ffe6a0"; ctx.font = "700 10px sans-serif"; ctx.fillText("#" + b.rank, 0, -b.r - 5);
-      }
+      ctx.fillText(nm.length > 6 ? nm.slice(0, 6) + "…" : nm, 0, b.r + 10);
+      if (finished && b.rank) { ctx.fillStyle = "#ffe6a0"; ctx.font = "700 10px sans-serif"; ctx.fillText("#" + b.rank, 0, -b.r - 4); }
       ctx.restore();
     }
 
-    function drawFinish() {
-      ctx.save(); ctx.setLineDash([14, 10]); ctx.strokeStyle = "rgba(255,225,160,.55)"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(0, H - 26); ctx.lineTo(W, H - 26); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(255,230,170,.5)"; ctx.font = "700 10px 'Microsoft YaHei',sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("FINISH · 终点", W / 2, H - 9); ctx.restore();
+    function drawFinish(y) {
+      if (y < -10 || y > H) return;
+      ctx.save(); ctx.setLineDash([14, 10]); ctx.strokeStyle = "rgba(255,225,160,.65)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(255,230,170,.7)"; ctx.font = "700 10px 'Microsoft YaHei',sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("FINISH · 终点", W / 2, y + 16); ctx.restore();
     }
 
-    stageSel.addEventListener("change", () => { state.stage = stageSel.value; if (state.phase !== "racing") resetBalls(); });
-    presetSel.addEventListener("change", () => { state.preset = presetSel.value; if (state.phase !== "racing") resetBalls(); });
-    root.querySelector("#race-start").addEventListener("click", startRace);
-    root.querySelector("#race-shuffle").addEventListener("click", () => { resetBalls(); startRace(); });
+    root.querySelector("#race-start").addEventListener("click", () => {
+      if (state.phase === "result") { startRace(); return; }
+      startRace();
+    });
+    root.querySelector("#race-start-setup").addEventListener("click", startRace);
     window.addEventListener("resize", resize);
-    resize(); resetBalls();
 
-    let paused = false;
     const handle = {
       destroy() {
-        state.token++; cancelAnimationFrame(state.raf); state.raf = 0; state.paused = true;
-        document.body.classList.remove("race-mode");
-        window.removeEventListener("resize", resize);
+        state.token++; cancelAnimationFrame(state.raf); state.raf = 0; state.over = true; state.paused = true;
+        document.body.classList.remove("race-mode"); window.removeEventListener("resize", resize);
       },
-      pause() { if (state.phase === "racing") { state.paused = true; paused = true; cancelAnimationFrame(state.raf); state.raf = 0; } },
-      resume() { if (state.phase === "racing" && paused) { paused = false; state.paused = false; state.last = 0; state.raf = requestAnimationFrame(loop); } },
-      restart() { resetBalls(); startRace(); },
+      pause() { if (state.phase === "ring" || state.phase === "racing") { state.paused = true; cancelAnimationFrame(state.raf); state.raf = 0; } },
+      resume() { if (state.paused && (state.phase === "ring" || state.phase === "racing")) { state.paused = false; state.last = 0; state.raf = requestAnimationFrame(loop); } },
+      restart() { startRace(); },
       isOver() { return state.phase === "result"; },
       escape() { return false; }
     };
-    try { if (new URLSearchParams(location.search).has("debug")) handle._debug = { state, resetBalls, startRace, finishBall, endRace, draw }; } catch (e) { /* ignore */ }
+    try { if (new URLSearchParams(location.search).has("debug")) handle._debug = { state, MAPS, startRace, pickRandomMaps, pickRandomBalls, buildTrack, finishBall }; } catch (e) { /* ignore */ }
     return handle;
   }
 
   YZ.games.race = {
-    id: "race", no: "08", kicker: "FESTIVAL · FACTION RACE", title: "祭典竞速",
-    subtitle: "八颗棋子，最先抵达终点者胜",
-    desc: "从祭典高台落下的棋子球球，在灯火与障碍间弹跳竞速。所有球数值完全相同，终点只认速度与运气。",
+    id: "race", no: "08", kicker: "FESTIVAL · MULTI-STAGE RACE", title: "祭典竞速",
+    subtitle: "多地图拼接 · 3–16 球 · 争夺祭典之麦",
+    desc: "把 3–10 张祭典地图拼成一条长赛道，选 3–16 颗棋子从旋转环中起跑。球球数值完全相同，最快抵达最下层者胜。",
     emblem: '<span class="race-card-emblem"><img src="img/ball/icon-5.png" alt="祭典竞速"></span>',
     mount,
-    cardStat() { return "8 球 · 3 关卡 · 冠军曲"; }
+    cardStat() { return "15 张地图 · 最多 16 球"; }
   };
 })(window);

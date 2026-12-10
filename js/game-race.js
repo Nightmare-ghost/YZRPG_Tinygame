@@ -108,15 +108,69 @@
       musicEl.textContent = "♫ 开局曲 · " + state.setupTrack;
     }
 
+    const SAFE_HALF = 74;
+    function mapObstacles(mi, siBase) {
+      const m = MAPS[mi], base = (siBase || 0) * SEG_H, out = [];
+      const cols = [58, 118, 362, 422];
+      for (let r = 0; r < m.rows; r++) {
+        const y = base + 104 + r * 104;
+        for (let c = 0; c < cols.length; c++) {
+          const x = cols[(c + r + mi) % cols.length];
+          const kind = (r + c + mi) % 9;
+          if (x < 56 || x > W - 56) continue;
+          if (Math.abs(x - W / 2) < SAFE_HALF - 8) continue;
+          if (kind === 0) out.push({ type: "triangle", x, y, w: 42, h: 32, dir: (r + c) % 2 ? -1 : 1, map: siBase });
+          else if (kind === 1 || kind === 2) out.push({ type: "rect", x, y, w: 50 + (r % 2) * 16, h: 22, map: siBase });
+          else if (kind === 3 && r % 2 === 0) out.push({ type: "rect", x, y, w: 44, h: 20, baseX: x, move: { range: 8, speed: 1.2 + (mi % 3) * .16, phase: r + c }, map: siBase });
+          else if (kind === 4 && r === Math.floor(m.rows / 2)) out.push({ type: "reset", x, y, w: 46, h: 32, map: siBase });
+          else out.push({ type: "circle", x, y, r: m.peg, map: siBase });
+        }
+      }
+      // 两侧底部缓冲灯，中央保持通行
+      out.push({ type: "circle", x: 68, y: base + SEG_H - 52, r: 24, map: siBase });
+      out.push({ type: "circle", x: W - 68, y: base + SEG_H - 52, r: 24, map: siBase });
+      return out;
+    }
+
+    function mapPassable(mi) {
+      // 中央安全走廊必须没有被任何静态/移动障碍完全堵住。
+      const obstacles = mapObstacles(mi, 0);
+      const left = W / 2 - SAFE_HALF, right = W / 2 + SAFE_HALF;
+      return !obstacles.some(o => {
+        if (o.type === "reset") return false;
+        const half = o.type === "circle" ? o.r : Math.max(o.w || 0, o.h || 0) / 2;
+        const range = o.move ? o.move.range : 0;
+        return o.x - half - range < right && o.x + half + range > left;
+      });
+    }
+
+    function drawThumb(cv, mi) {
+      const c = cv.getContext("2d"), m = MAPS[mi];
+      const sx = cv.width / W, sy = cv.height / SEG_H;
+      const g = c.createLinearGradient(0, 0, 0, cv.height);
+      g.addColorStop(0, m.bg[0]); g.addColorStop(1, m.bg[1]);
+      c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
+      for (const o of mapObstacles(mi, 0)) {
+        const y = o.y * sy;
+        c.fillStyle = o.type === "reset" ? "#b26cff" : o.type === "triangle" ? "#ff9e6a" : m.accent;
+        c.strokeStyle = "rgba(255,245,210,.75)"; c.lineWidth = 1;
+        if (o.type === "circle") { c.beginPath(); c.arc(o.x * sx, y, o.r * sx, 0, Math.PI * 2); c.fill(); c.stroke(); }
+        else if (o.type === "triangle") {
+          c.beginPath(); c.moveTo(o.x * sx, y - o.h * sy * .5); c.lineTo(o.x * sx + o.w * sx * .5, y + o.h * sy * .5); c.lineTo(o.x * sx - o.w * sx * .5, y + o.h * sy * .5); c.closePath(); c.fill(); c.stroke();
+        } else { c.fillRect((o.x - o.w / 2) * sx, y - o.h * sy / 2, o.w * sx, o.h * sy); c.strokeRect((o.x - o.w / 2) * sx, y - o.h * sy / 2, o.w * sx, o.h * sy); }
+      }
+    }
+
     function renderMapList() {
       mapListEl.innerHTML = MAPS.map((m, i) => {
         const pos = state.maps.indexOf(i);
         return '<button class="race-map-card' + (pos >= 0 ? " selected" : "") + '" type="button" data-map="' + i + '">' +
-          '<span class="race-map-art" style="--a:' + m.accent + ';--b:' + m.bg[0] + '"></span>' +
+          '<canvas class="race-map-thumb" width="96" height="54" data-thumb="' + i + '" aria-hidden="true"></canvas>' +
           '<strong>' + m.name + '</strong>' +
           (pos >= 0 ? '<b class="race-map-num">' + (pos + 1) + '</b>' : "") +
           '</button>';
       }).join("");
+      mapListEl.querySelectorAll("[data-thumb]").forEach(cv => drawThumb(cv, Number(cv.dataset.thumb)));
       mapSelectedEl.innerHTML = state.maps.length
         ? state.maps.map((mi, i) => '<span class="race-map-chip"><b>' + (i + 1) + '</b>' + MAPS[mi].name + '</span>').join("")
         : '<span class="race-map-empty">尚未选择地图</span>';
@@ -185,21 +239,7 @@
 
     function buildTrack() {
       state.pegs = [];
-      state.maps.forEach((mi, si) => {
-        const m = MAPS[mi], base = si * SEG_H;
-        const rows = m.rows, cols = m.cols;
-        for (let r = 0; r < rows; r++) {
-          const y = base + 110 + r * 106;
-          const off = (r % 2 ? 1 : 0);
-          for (let c = 0; c < cols; c++) {
-            const x = W / (cols + 1) * (c + 1 + off * .5);
-            state.pegs.push({ x: Math.min(W - 24, x), y, r: m.peg, map: si });
-          }
-        }
-        // 每个地图底部两颗大号缓冲灯
-        state.pegs.push({ x: 86 + si % 2 * 34, y: base + SEG_H - 46, r: 25, map: si });
-        state.pegs.push({ x: W - 86 - si % 2 * 34, y: base + SEG_H - 46, r: 25, map: si });
-      });
+      state.maps.forEach((mi, si) => { state.pegs.push(...mapObstacles(mi, si)); });
     }
 
     function startRace() {
@@ -276,22 +316,47 @@
     function update(dt) {
       const total = state.maps.length * SEG_H;
       const t = state.elapsed / 1000;
+      for (const o of state.pegs) if (o.move) o.x = o.baseX + Math.sin(t * o.move.speed + o.move.phase) * o.move.range;
       for (const b of state.balls) {
         if (b.finished) continue;
+        b.resetFlash = Math.max(0, (b.resetFlash || 0) - dt);
         b.vy += (520 + Math.max(0, t - 6) * 160) * dt;
         b.x += b.vx * dt; b.y += b.vy * dt;
         if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * .7; }
         if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * .7; }
-        for (const peg of state.pegs) {
-          const dx = b.x - peg.x, dy = b.y - peg.y, d = Math.hypot(dx, dy), min = b.r + peg.r;
-          if (d < min && d > .001) {
-            const nx = dx / d, ny = dy / d;
-            b.x = peg.x + nx * (min + 1); b.y = peg.y + ny * (min + 1);
-            const vn = b.vx * nx + b.vy * ny;
-            if (vn < 0) {
-              b.vx -= 2 * vn * nx * .62; b.vy -= 2 * vn * ny * .62;
-              b.vx += (Math.random() - .5) * 70;
-              b.vy = Math.max(100, Math.min(560, b.vy));
+        for (const o of state.pegs) {
+          if (o.type === "reset") {
+            if (Math.abs(b.x - o.x) < b.r + o.w / 2 && Math.abs(b.y - o.y) < b.r + o.h / 2 && !b.resetFlash) {
+              resetBall(b, o.map);
+            }
+            continue;
+          }
+          if (o.type === "circle") {
+            const dx = b.x - o.x, dy = b.y - o.y, d = Math.hypot(dx, dy), min = b.r + o.r;
+            if (d < min && d > .001) {
+              const nx = dx / d, ny = dy / d;
+              b.x = o.x + nx * (min + 1); b.y = o.y + ny * (min + 1);
+              const vn = b.vx * nx + b.vy * ny;
+              if (vn < 0) {
+                b.vx -= 2 * vn * nx * .62; b.vy -= 2 * vn * ny * .62;
+                b.vx += (Math.random() - .5) * 70;
+                b.vy = Math.max(100, Math.min(560, b.vy));
+              }
+            }
+            continue;
+          }
+          // 方形 / 三角形（使用外接矩形碰撞）
+          const hw = o.w / 2 + b.r, hh = o.h / 2 + b.r;
+          if (Math.abs(b.x - o.x) < hw && Math.abs(b.y - o.y) < hh) {
+            const ox = hw - Math.abs(b.x - o.x), oy = hh - Math.abs(b.y - o.y);
+            if (ox < oy) {
+              const dir = b.x < o.x ? -1 : 1;
+              b.x = o.x + dir * hw;
+              if (b.vx * dir < 0) b.vx = dir * Math.max(90, Math.abs(b.vx) * .65);
+            } else {
+              const dir = b.y < o.y ? -1 : 1;
+              b.y = o.y + dir * hh;
+              b.vy = dir * Math.max(100, Math.abs(b.vy) * .55);
             }
           }
         }
@@ -333,6 +398,13 @@
         for (const b of state.balls) if (!b.finished) finishBall(b);
         endRace();
       }
+    }
+
+    function resetBall(b, mapIndex) {
+      b.y = mapIndex * SEG_H + 54;
+      b.x = W / 2 + (Math.random() - .5) * 90;
+      b.vx = (Math.random() - .5) * 120; b.vy = 40;
+      b.resetFlash = .45;
     }
 
     function finishBall(b) {
@@ -391,13 +463,26 @@
         ctx.beginPath(); ctx.moveTo(20, y0 + 36); ctx.lineTo(W - 20, y0 + 36); ctx.stroke();
         ctx.restore();
       }
-      for (const p of state.pegs) {
-        const y = p.y - cam;
-        if (y < -30 || y > H + 30) continue;
-        ctx.save(); ctx.shadowColor = "#ffcf72"; ctx.shadowBlur = 10;
-        ctx.beginPath(); ctx.arc(p.x, y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(238,184,100,.86)"; ctx.fill();
-        ctx.strokeStyle = "rgba(255,247,215,.85)"; ctx.lineWidth = 2; ctx.stroke();
+      for (const o of state.pegs) {
+        const y = o.y - cam;
+        if (y < -50 || y > H + 50) continue;
+        ctx.save(); ctx.shadowColor = o.type === "reset" ? "#d08aff" : "#ffcf72"; ctx.shadowBlur = 10;
+        if (o.type === "circle") {
+          ctx.beginPath(); ctx.arc(o.x, y, o.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(238,184,100,.86)"; ctx.fill();
+        } else if (o.type === "triangle") {
+          ctx.beginPath(); ctx.moveTo(o.x, y - o.h / 2); ctx.lineTo(o.x + o.w / 2, y + o.h / 2); ctx.lineTo(o.x - o.w / 2, y + o.h / 2); ctx.closePath();
+          ctx.fillStyle = "rgba(255,150,100,.88)"; ctx.fill();
+        } else if (o.type === "reset") {
+          ctx.beginPath(); ctx.roundRect(o.x - o.w / 2, y - o.h / 2, o.w, o.h, 7);
+          ctx.fillStyle = "rgba(177,101,255,.9)"; ctx.fill();
+          ctx.fillStyle = "#3a175d"; ctx.font = "700 16px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("↺", o.x, y + 1);
+          ctx.textBaseline = "alphabetic";
+        } else {
+          ctx.fillStyle = o.move ? "rgba(255,214,120,.9)" : "rgba(215,155,80,.9)";
+          ctx.fillRect(o.x - o.w / 2, y - o.h / 2, o.w, o.h);
+        }
+        ctx.strokeStyle = o.type === "reset" ? "rgba(244,207,255,.9)" : "rgba(255,247,215,.85)"; ctx.lineWidth = 2; ctx.stroke();
         ctx.restore();
       }
       if (state.phase === "ring") drawRing();
@@ -416,6 +501,10 @@
     function drawBall(b, y, finished) {
       if (y < -40 || y > H + 40) return;
       ctx.save(); ctx.translate(b.x, y);
+      if (b.resetFlash > 0) {
+        ctx.beginPath(); ctx.arc(0, 0, b.r + 9 + b.resetFlash * 10, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(190,120,255,.8)"; ctx.lineWidth = 3; ctx.stroke();
+      }
       ctx.shadowColor = b.color; ctx.shadowBlur = finished ? 22 : 12;
       ctx.beginPath(); ctx.arc(0, 0, b.r + 3, 0, Math.PI * 2); ctx.strokeStyle = b.color; ctx.lineWidth = 3; ctx.stroke();
       ctx.save(); ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.clip();
@@ -455,7 +544,7 @@
       isOver() { return state.phase === "result"; },
       escape() { return false; }
     };
-    try { if (new URLSearchParams(location.search).has("debug")) handle._debug = { state, MAPS, startRace, pickRandomMaps, pickRandomBalls, buildTrack, finishBall }; } catch (e) { /* ignore */ }
+    try { if (new URLSearchParams(location.search).has("debug")) handle._debug = { state, MAPS, mapPassable, startRace, pickRandomMaps, pickRandomBalls, buildTrack, finishBall }; } catch (e) { /* ignore */ }
     return handle;
   }
 

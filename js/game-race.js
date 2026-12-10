@@ -108,40 +108,61 @@
       musicEl.textContent = "♫ 开局曲 · " + state.setupTrack;
     }
 
-    const SAFE_HALF = 74;
     function mapObstacles(mi, siBase) {
       const m = MAPS[mi], base = (siBase || 0) * SEG_H, out = [];
-      const cols = [58, 118, 362, 422];
+      const xs = [64, 172, 300, 416], ws = [56, 68, 68, 56];
       for (let r = 0; r < m.rows; r++) {
         const y = base + 104 + r * 104;
-        for (let c = 0; c < cols.length; c++) {
-          const x = cols[(c + r + mi) % cols.length];
-          const kind = (r + c + mi) % 9;
-          if (x < 56 || x > W - 56) continue;
-          if (Math.abs(x - W / 2) < SAFE_HALF - 8) continue;
-          if (kind === 0) out.push({ type: "triangle", x, y, w: 42, h: 32, dir: (r + c) % 2 ? -1 : 1, map: siBase });
-          else if (kind === 1 || kind === 2) out.push({ type: "rect", x, y, w: 50 + (r % 2) * 16, h: 22, map: siBase });
-          else if (kind === 3 && r % 2 === 0) out.push({ type: "rect", x, y, w: 44, h: 20, baseX: x, move: { range: 8, speed: 1.2 + (mi % 3) * .16, phase: r + c }, map: siBase });
-          else if (kind === 4 && r === Math.floor(m.rows / 2)) out.push({ type: "reset", x, y, w: 46, h: 32, map: siBase });
+        for (let c = 0; c < xs.length; c++) {
+          const x = xs[(c + r + mi) % xs.length] + (r % 2 ? 2 : 0);
+          const kind = (r * 2 + c + mi) % 11;
+          const w = ws[(c + mi) % ws.length];
+          if (kind === 0) out.push({ type: "triangle", x, y, w: 48, h: 34, dir: (r + c) % 2 ? -1 : 1, map: siBase });
+          else if (kind === 1 || kind === 2) out.push({ type: "rect", x, y, w: w + 8, h: 22, map: siBase });
+          else if (kind === 3 && c < 2) out.push({ type: "rect", x, y, w: 40, h: 20, baseX: x, move: { range: 9, speed: 1.1 + (mi % 3) * .15, phase: r + c }, map: siBase });
+          else if (kind === 4 && r === Math.floor(m.rows / 2) && (c === 0 || c === 3)) out.push({ type: "reset", x, y, w: 46, h: 32, map: siBase });
           else out.push({ type: "circle", x, y, r: m.peg, map: siBase });
         }
+        // 中段再加一颗偏置圆钉，避免中央完全空掉
+        if ((r + mi) % 2 === 0) out.push({ type: "circle", x: W / 2 + ((r + mi) % 4 === 0 ? -34 : 34), y: y + 42, r: 14, map: siBase });
       }
-      // 两侧底部缓冲灯，中央保持通行
       out.push({ type: "circle", x: 68, y: base + SEG_H - 52, r: 24, map: siBase });
       out.push({ type: "circle", x: W - 68, y: base + SEG_H - 52, r: 24, map: siBase });
       return out;
     }
 
+    function blockedAt(x, y, obstacles) {
+      const r = 16;
+      for (const o of obstacles) {
+        if (o.type === "circle") { if (Math.hypot(x - o.x, y - o.y) < r + o.r) return true; }
+        else if (o.type === "reset") { if (Math.abs(x - o.x) < r + o.w / 2 && Math.abs(y - o.y) < r + o.h / 2) return true; }
+        else {
+          const range = o.move ? o.move.range : 0;
+          if (Math.abs(x - o.x) < r + o.w / 2 + range && Math.abs(y - o.y) < r + o.h / 2) return true;
+        }
+      }
+      return false;
+    }
+
     function mapPassable(mi) {
-      // 中央安全走廊必须没有被任何静态/移动障碍完全堵住。
       const obstacles = mapObstacles(mi, 0);
-      const left = W / 2 - SAFE_HALF, right = W / 2 + SAFE_HALF;
-      return !obstacles.some(o => {
-        if (o.type === "reset") return false;
-        const half = o.type === "circle" ? o.r : Math.max(o.w || 0, o.h || 0) / 2;
-        const range = o.move ? o.move.range : 0;
-        return o.x - half - range < right && o.x + half + range > left;
-      });
+      const step = 8;
+      const nx = Math.floor(W / step), ny = Math.floor(SEG_H / step);
+      const sx = Math.floor(W / 2 / step), sy = 1;
+      const seen = new Uint8Array(nx * ny), q = [[sx, sy]];
+      seen[sy * nx + sx] = 1;
+      while (q.length) {
+        const [cx, cy] = q.pop(), wx = cx * step, wy = cy * step;
+        if (wy >= SEG_H - 28) return true;
+        for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+          const ax = cx + dx, ay = cy + dy;
+          if (ax < 0 || ay < 0 || ax >= nx || ay >= ny || seen[ay * nx + ax]) continue;
+          const x = ax * step, y = ay * step;
+          if (x < 16 || x > W - 16 || blockedAt(x, y, obstacles)) continue;
+          seen[ay * nx + ax] = 1; q.push([ax, ay]);
+        }
+      }
+      return false;
     }
 
     function drawThumb(cv, mi) {
@@ -544,7 +565,7 @@
       isOver() { return state.phase === "result"; },
       escape() { return false; }
     };
-    try { if (new URLSearchParams(location.search).has("debug")) handle._debug = { state, MAPS, mapPassable, startRace, pickRandomMaps, pickRandomBalls, buildTrack, finishBall }; } catch (e) { /* ignore */ }
+    try { if (new URLSearchParams(location.search).has("debug")) handle._debug = { state, MAPS, mapPassable, mapObstacles, startRace, pickRandomMaps, pickRandomBalls, buildTrack, finishBall }; } catch (e) { /* ignore */ }
     return handle;
   }
 

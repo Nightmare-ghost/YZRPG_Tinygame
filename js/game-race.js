@@ -122,55 +122,46 @@
       const mode = mi % 5;
       const add = o => { o.map = siBase; out.push(o); };
       if (mode === 0 || mode === 4) {
-        // 单缺口滑道 / 混合滑道：缺口位置逐行变化
-        const gaps = [0.17, 0.34, 0.51, 0.68, 0.83];
+        const gaps = [0.18, 0.34, 0.51, 0.68, 0.82];
         for (let r = 0; r < m.rows; r++) {
           const y = base + 108 + r * 104;
-          const gapW = (mode === 0 ? 98 : 84) + (mi % 4) * 5;
-          const gap = Math.max(gapW / 2 + 10, Math.min(W - gapW / 2 - 10, gaps[(mi * 3 + r * 2 + (mode === 4 ? 1 : 0)) % 5] * W + ((mi % 3) - 1) * 8));
+          const gapW = (mode === 0 ? 104 : 92) + (mi % 4) * 4;
+          const gap = Math.max(gapW / 2 + 10, Math.min(W - gapW / 2 - 10, gaps[(mi * 3 + r * 2 + (mode === 4 ? 1 : 0)) % 5] * W + ((mi % 3) - 1) * 7));
           const leftW = gap - gapW / 2, rightX = gap + gapW / 2;
-          if (leftW > 14) add({ type: "rect", x: leftW / 2, y, w: leftW, h: 14 + (mi % 3) * 2, gapX: gap, gapHalf: gapW / 2, angle: (r % 2 ? -.07 : .07) * (1 + mi % 2) });
-          if (W - rightX > 14) add({ type: "rect", x: (rightX + W) / 2, y, w: W - rightX, h: 14 + (mi % 3) * 2, gapX: gap, gapHalf: gapW / 2, angle: (r % 2 ? -.07 : .07) * (1 + mi % 2) });
-          const sideX = (r + mi) % 2 ? W - 52 : 52;
-          if (Math.abs(sideX - gap) > gapW / 2 + 38) {
-            const k = (r + mi) % 4;
-            if (k === 0) add({ type: "triangle", x: sideX, y: y - 22, w: 34, h: 26, dir: sideX < W / 2 ? 1 : -1 });
-            else if (k === 1) add({ type: "rect", x: sideX, y: y - 22, w: 40, h: 16, baseX: sideX, move: { range: 6, speed: 1.2, phase: r } });
-            else if (k === 2) add({ type: "reset", x: sideX, y: y - 22, w: 34, h: 24 });
+          // 横梁向缺口方向倾斜，碰撞使用旋转矩形，视觉与物理一致。
+          const slope = Math.max(-.13, Math.min(.13, (gap - W / 2) * .0005));
+          if (leftW > 14) add({ type: "rect", x: leftW / 2, y, w: leftW, h: 14, gapX: gap, gapHalf: gapW / 2, angle: slope });
+          if (W - rightX > 14) add({ type: "rect", x: (rightX + W) / 2, y, w: W - rightX, h: 14, gapX: gap, gapHalf: gapW / 2, angle: slope });
+          if (mode === 4 && r % 2 === 1) {
+            const sx = gap < W / 2 ? W - 62 : 62;
+            add({ type: "rect", x: sx, y: y - 34, w: 36, h: 14, baseX: sx, move: { range: 16, speed: 1.2, phase: r } });
           }
-        if ((r + mi) % 4 === 0) add({ type: "boost", x: (r + mi) % 2 ? W - 58 : 58, y: y + 34, w: 30, h: 24 });
         }
       } else if (mode === 1) {
-        // 双缺口闸门
         for (let r = 0; r < m.rows; r++) {
           const y = base + 108 + r * 104;
-          const g1 = W * (0.27 + ((mi + r) % 3) * .03), g2 = W * (0.70 + ((mi + r) % 2) * .03), gw = 70;
+          const g1 = W * (0.27 + ((mi + r) % 3) * .03), g2 = W * (0.70 + ((mi + r) % 2) * .03), gw = 76;
           const blocks = [[0, g1 - gw / 2], [g1 + gw / 2, g2 - gw / 2], [g2 + gw / 2, W]];
-          for (const [a, b] of blocks) if (b - a > 14) add({ type: "rect", x: (a + b) / 2, y, w: b - a, h: 13, gapX: (a === 0 ? g1 : (b === W ? g2 : g1)), gapHalf: gw / 2, angle: (r % 2 ? -.055 : .055) });
-          // 缺口中心不放障碍，保证双缺口可通行
-        }
-      } else if (mode === 2) {
-        // 阶梯平台：左右交替
-        for (let r = 0; r < m.rows; r++) {
-          const y = base + 108 + r * 104, left = (r + mi) % 2 === 0;
-          const x0 = left ? 0 : W * .38, x1 = left ? W * .62 : W;
-          add({ type: "rect", x: (x0 + x1) / 2, y, w: x1 - x0, h: 15, gapX: left ? x1 : x0, gapHalf: 42, angle: left ? .08 : -.08 });
-          add({ type: "triangle", x: left ? x1 - 10 : x0 + 10, y: y - 18, w: 28, h: 24, dir: left ? 1 : -1 });
-          add({ type: "circle", x: left ? W - 56 : 56, y: y + 54, r: m.peg });
-        }
-      } else {
-        // 密集圆钉阵 + 中央挡板
-        for (let r = 0; r < m.rows; r++) {
-          const y = base + 108 + r * 104;
-          for (const x of [56, 142, 240, 338, 424]) {
-            if (x === 240) { if (r % 2 === 0) add({ type: "rect", x, y, w: 92, h: 15 }); continue; }
-            add({ type: r % 3 === 0 ? "triangle" : "circle", x, y: y + (r % 2 ? 18 : 0), r: m.peg, w: 36, h: 28, dir: 1 });
+          for (const [a, b] of blocks) if (b - a > 14) {
+            const gc = a === 0 ? g1 : g2;
+            add({ type: "rect", x: (a + b) / 2, y, w: b - a, h: 13, gapX: gc, gapHalf: gw / 2, angle: Math.max(-.09, Math.min(.09, (gc - (a + b) / 2) * .00035)) });
           }
         }
+      } else if (mode === 2) {
+        for (let r = 0; r < m.rows; r++) {
+          const y = base + 108 + r * 104, left = (r + mi) % 2 === 0;
+          const x0 = left ? 0 : W * .36, x1 = left ? W * .64 : W;
+          add({ type: "rect", x: (x0 + x1) / 2, y, w: x1 - x0, h: 15, gapX: left ? x1 : x0, gapHalf: 44, angle: left ? .06 : -.06 });
+        }
+      } else {
+        for (let r = 0; r < m.rows; r++) {
+          const y = base + 108 + r * 104;
+          for (const x of [62, 152, 328, 418]) add({ type: "circle", x, y: y + (r % 2 ? 22 : 0), r: m.peg });
+          if (r % 2 === 0) add({ type: "rect", x: W / 2, y, w: 86, h: 14, gapX: r % 4 === 0 ? W / 2 - 68 : W / 2 + 68, gapHalf: 34 });
+        }
       }
-      for (let r = 0; r < m.rows; r += 2) add({ type: "boost", x: (r + mi) % 2 ? W - 50 : 50, y: base + 148 + r * 104, w: 26, h: 20 });
-      add({ type: "circle", x: 68, y: base + SEG_H - 52, r: 22 });
-      add({ type: "circle", x: W - 68, y: base + SEG_H - 52, r: 22 });
+      // 每张图只保留一个加速垫，位置在初段可被踩到
+      add({ type: "boost", x: mi % 2 ? W - 56 : 56, y: base + 148, w: 28, h: 22 });
       return out;
     }
 
@@ -313,7 +304,7 @@
       if (!picked.length) return;
       state.balls = picked.map((p, i) => ({
         p, x: 0, y: 0, vx: 0, vy: 0, r: 16, img: imgFor(p.head || ""),
-        color: p.side === "red" ? "#f4c74e" : "#a97ae8", finished: false, rank: 0, time: 0, angle: i * Math.PI * 2 / picked.length
+        color: p.side === "red" ? "#f4c74e" : "#a97ae8", finished: false, rank: 0, time: 0, rot: 0, angle: i * Math.PI * 2 / picked.length
       }));
       state.selectedBalls = picked.map(p => p.key);
       buildTrack();
@@ -389,7 +380,7 @@
         b.slowZone = Math.max(0, (b.slowZone || 0) - dt);
         b.vy += (360 + Math.max(0, t - 15) * 90) * (b.slowZone > 0 ? .55 : 1) * dt;
         if (b.vy > 620) b.vy = 620;
-        b.x += b.vx * dt; b.y += b.vy * dt;
+        b.x += b.vx * dt; b.y += b.vy * dt; b.rot = (b.rot || 0) + b.vx * dt / b.r;
         if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * .7; }
         if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * .7; }
         for (const o of state.pegs) {
@@ -419,26 +410,46 @@
             }
             continue;
           }
-          // 方形 / 三角形（使用外接矩形碰撞）
-          const hw = o.w / 2 + b.r, hh = o.h / 2 + b.r;
-          if (Math.abs(b.x - o.x) < hw && Math.abs(b.y - o.y) < hh) {
-            const ox = hw - Math.abs(b.x - o.x), oy = hh - Math.abs(b.y - o.y);
+          // 有斜率的横梁使用旋转矩形碰撞，视觉与物理一致
+          const hw = o.w / 2, hh = o.h / 2;
+          if (o.angle) {
+            const ca = Math.cos(-o.angle), sa = Math.sin(-o.angle);
+            const dx = b.x - o.x, dy = b.y - o.y;
+            const lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
+            const qx = Math.max(-hw, Math.min(hw, lx)), qy = Math.max(-hh, Math.min(hh, ly));
+            let ddx = lx - qx, ddy = ly - qy, dd = Math.hypot(ddx, ddy);
+            if (dd < b.r) {
+              if (dd < .001) { ddx = 0; ddy = ly < 0 ? -1 : 1; dd = 1; }
+              const nxL = ddx / dd, nyL = ddy / dd;
+              const ca2 = Math.cos(o.angle), sa2 = Math.sin(o.angle);
+              const nx = nxL * ca2 - nyL * sa2, ny = nxL * sa2 + nyL * ca2;
+              const push = b.r - Math.hypot(lx - qx, ly - qy);
+              b.x += nx * (push + .5); b.y += ny * (push + .5);
+              const vn = b.vx * nx + b.vy * ny;
+              if (vn < 0) {
+                if (ny < -.35) {
+                  // 落在斜坡顶面：不再向上弹，沿真实坡向滑向低端
+                  b.vy = Math.max(28, b.vy * .15);
+                  b.vx += Math.sin(o.angle || 0) * 260;
+                  b.vx = Math.max(-220, Math.min(220, b.vx));
+                  b.slowZone = .65;
+                } else {
+                  const bounce = .22;
+                  b.vx -= (1 + bounce) * vn * nx; b.vy -= (1 + bounce) * vn * ny;
+                  b.vx *= .9;
+                }
+              }
+            }
+          } else if (Math.abs(b.x - o.x) < hw + b.r && Math.abs(b.y - o.y) < hh + b.r) {
+            const ox = hw + b.r - Math.abs(b.x - o.x), oy = hh + b.r - Math.abs(b.y - o.y);
             if (ox < oy) {
               const dir = b.x < o.x ? -1 : 1;
-              b.x = o.x + dir * hw;
-              if (b.vx * dir < 0) b.vx = dir * Math.max(90, Math.abs(b.vx) * .65);
+              b.x = o.x + dir * (hw + b.r);
+              if (b.vx * dir < 0) b.vx = dir * Math.max(45, Math.abs(b.vx) * .5);
             } else {
               const dir = b.y < o.y ? -1 : 1;
-              b.y = o.y + dir * hh;
-              if (dir === -1 && o.gapX != null) {
-                // 平台顶面：向最近的缺口横向导流，避免球在横梁上反复弹跳
-                const toward = o.gapX > b.x ? 1 : -1;
-                b.vx = toward * Math.min(120, Math.max(55, Math.abs(b.vx) * .75));
-                b.vy = Math.max(35, Math.min(90, Math.abs(b.vy) * .25));
-                b.slowZone = .8;
-              } else {
-                b.vy = dir === 1 ? Math.max(40, Math.min(120, Math.abs(b.vy) * .45)) : 0;
-              }
+              b.y = o.y + dir * (hh + b.r);
+              b.vy = dir === 1 ? Math.max(30, Math.min(90, Math.abs(b.vy) * .35)) : 0;
             }
           }
         }
@@ -620,6 +631,7 @@
       ctx.shadowColor = b.color; ctx.shadowBlur = finished ? 22 : 12;
       ctx.beginPath(); ctx.arc(0, 0, b.r + 3, 0, Math.PI * 2); ctx.strokeStyle = b.color; ctx.lineWidth = 3; ctx.stroke();
       ctx.save(); ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2); ctx.clip();
+      ctx.rotate(b.rot || 0);
       if (b.img && b.img.complete && b.img.naturalWidth) ctx.drawImage(b.img, -b.r, -b.r, b.r * 2, b.r * 2);
       else { ctx.fillStyle = b.color; ctx.fillRect(-b.r, -b.r, b.r * 2, b.r * 2); }
       ctx.restore();

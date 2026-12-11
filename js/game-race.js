@@ -12,26 +12,26 @@
     chaos: "singun_kessen_g", heinrich: "dungeon_tower2", sage: "dungeon_yousai", thrgod: "singun_kuroalice"
   };
   const MAPS = [
-    { key: "festival", name: "灯火祭典", track: "dungeon_irias", bg: ["#45251f", "#170c10"], accent: "#ffcf72", rows: 4, cols: 6, peg: 16 },
-    { key: "moon", name: "月下回廊", track: "fieldm", bg: ["#22233b", "#0a0b16"], accent: "#b9c7ff", rows: 5, cols: 7, peg: 14 },
-    { key: "ruins", name: "旧城遗迹", track: "singun_kessen_g", bg: ["#3b2a20", "#120d0a"], accent: "#d8a85e", rows: 3, cols: 5, peg: 21 },
-    { key: "leech", name: "蛭虫坑道", track: "boss_chaosruka2", bg: ["#3a141c", "#10060a"], accent: "#ff7080", rows: 5, cols: 6, peg: 18 },
-    { key: "market", name: "黄金市场", track: "ruka", bg: ["#4b3317", "#1b1008"], accent: "#ffd05a", rows: 4, cols: 7, peg: 15 },
-    { key: "harbor", name: "海风码头", track: "dungeon_tower2", bg: ["#153e47", "#071419"], accent: "#7fe4d4", rows: 4, cols: 6, peg: 17 },
-    { key: "star", name: "星降广场", track: "dungeon_yousai", bg: ["#292247", "#0b0818"], accent: "#b6a0ff", rows: 5, cols: 6, peg: 15 },
-    { key: "altar", name: "第三神祭坛", track: "singun_kuroalice", bg: ["#2d1d38", "#0d0713"], accent: "#e1a4ff", rows: 4, cols: 6, peg: 18 },
-    { key: "lava", name: "熔岩工坊", track: "boss_chaos5", bg: ["#4c1b13", "#160605"], accent: "#ff8650", rows: 5, cols: 7, peg: 15 },
-    { key: "ice", name: "冰晶温室", track: "dungeon_irias", bg: ["#163b4b", "#061218"], accent: "#a8edff", rows: 4, cols: 5, peg: 19 },
-    { key: "colosseum", name: "蛮荒斗技场", track: "singun_kessen_g", bg: ["#4a3a27", "#15110c"], accent: "#e3c080", rows: 5, cols: 7, peg: 16 },
-    { key: "sky", name: "天空花园", track: "kioku1", bg: ["#234453", "#08151d"], accent: "#9be8d0", rows: 4, cols: 6, peg: 17 },
-    { key: "deep", name: "深海回廊", track: "fieldg2", bg: ["#102b44", "#040d17"], accent: "#75c8ff", rows: 5, cols: 6, peg: 15 },
-    { key: "candy", name: "糖果街", track: "home_zyasin", bg: ["#4a2039", "#160811"], accent: "#ff9ed0", rows: 3, cols: 6, peg: 20 },
-    { key: "tower", name: "终夜钟楼", track: "demiurugosu2", bg: ["#2d2231", "#0b070d"], accent: "#e6cf9c", rows: 5, cols: 5, peg: 17 },
-    { key: "desert", name: "沙漠集市", track: "home_zyasin", bg: ["#4a321c", "#171006"], accent: "#ffc56e", rows: 4, cols: 6, peg: 15 },
-    { key: "bridge", name: "花火大桥", track: "dungeon_irias", bg: ["#332244", "#0d0718"], accent: "#ff9ec0", rows: 5, cols: 7, peg: 14 },
-    { key: "academy", name: "黑月学园", track: "dungeon_yousai", bg: ["#20293b", "#080c14"], accent: "#9fc0ff", rows: 4, cols: 5, peg: 19 },
-    { key: "clock", name: "黄金钟楼", track: "fieldg2", bg: ["#403522", "#130f09"], accent: "#f1d27a", rows: 6, cols: 6, peg: 14 },
-    { key: "abyss", name: "深渊棋盘", track: "singun_kuroalice", bg: ["#25122e", "#08040d"], accent: "#c18aff", rows: 5, cols: 6, peg: 16 }
+    { key: "festival", name: "灯火祭典", track: "dungeon_irias", bg: ["#fff4d6", "#ffc98f"], accent: "#a95c2a", rows: 4, cols: 6, peg: 15 },
+    { key: "moon", name: "月下回廊", track: "fieldm", bg: ["#eef2ff", "#c4d2ff"], accent: "#4a5c9e", rows: 5, cols: 7, peg: 14 },
+    { key: "ruins", name: "旧城遗迹", track: "singun_kessen_g", bg: ["#f7e7c8", "#d2ae7f"], accent: "#7a5430", rows: 3, cols: 5, peg: 19 },
+    { key: "leech", name: "蛭虫坑道", track: "boss_chaosruka2", bg: ["#ffe7e5", "#f2b4bc"], accent: "#8c2f3c", rows: 5, cols: 6, peg: 17 },
+    { key: "market", name: "黄金市场", track: "ruka", bg: ["#fff7c9", "#ffda82"], accent: "#97631b", rows: 4, cols: 7, peg: 14 },
+    { key: "harbor", name: "海风码头", track: "dungeon_tower2", bg: ["#e6fbff", "#ade3ed"], accent: "#2f7887", rows: 4, cols: 6, peg: 16 },
+    { key: "star", name: "星降广场", track: "dungeon_yousai", bg: ["#f3eaff", "#d3bfff"], accent: "#6d4d9e", rows: 5, cols: 6, peg: 14 },
+    { key: "altar", name: "第三神祭坛", track: "singun_kuroalice", bg: ["#f9ecff", "#e0c0ff"], accent: "#733c8d", rows: 4, cols: 6, peg: 17 },
+    { key: "lava", name: "熔岩工坊", track: "boss_chaos5", bg: ["#ffe6d0", "#ffb68d"], accent: "#a64d27", rows: 5, cols: 7, peg: 14 },
+    { key: "ice", name: "冰晶温室", track: "dungeon_irias", bg: ["#e9fcff", "#bdeeff"], accent: "#2b7b91", rows: 4, cols: 5, peg: 18 },
+    { key: "colosseum", name: "蛮荒斗技场", track: "singun_kessen_g", bg: ["#f7ead0", "#d9bb92"], accent: "#77532a", rows: 5, cols: 7, peg: 15 },
+    { key: "sky", name: "天空花园", track: "kioku1", bg: ["#e8fff7", "#bdeedf"], accent: "#2e7c68", rows: 4, cols: 6, peg: 16 },
+    { key: "deep", name: "深海回廊", track: "fieldg2", bg: ["#e4f4ff", "#b1d9f4"], accent: "#2b5e88", rows: 5, cols: 6, peg: 14 },
+    { key: "candy", name: "糖果街", track: "home_zyasin", bg: ["#fff0f7", "#ffc6df"], accent: "#995170", rows: 3, cols: 6, peg: 19 },
+    { key: "tower", name: "终夜钟楼", track: "demiurugosu2", bg: ["#f8f1df", "#ddcba8"], accent: "#6d5730", rows: 5, cols: 5, peg: 16 },
+    { key: "desert", name: "沙漠集市", track: "home_zyasin", bg: ["#fff4d3", "#ffd59e"], accent: "#8a5a20", rows: 4, cols: 6, peg: 14 },
+    { key: "bridge", name: "花火大桥", track: "dungeon_irias", bg: ["#ffeef4", "#ffc7dc"], accent: "#9b3e5f", rows: 5, cols: 7, peg: 13 },
+    { key: "academy", name: "黑月学园", track: "dungeon_yousai", bg: ["#edf3ff", "#c3d6ff"], accent: "#3a568f", rows: 4, cols: 5, peg: 18 },
+    { key: "clock", name: "黄金钟楼", track: "fieldg2", bg: ["#fff8db", "#e5cf8c"], accent: "#80611c", rows: 6, cols: 6, peg: 13 },
+    { key: "abyss", name: "深渊棋盘", track: "singun_kuroalice", bg: ["#f4ecff", "#d2bdf3"], accent: "#5d3d78", rows: 5, cols: 6, peg: 15 }
   ];
 
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -115,26 +115,56 @@
 
     function mapObstacles(mi, siBase) {
       const m = MAPS[mi], base = (siBase || 0) * SEG_H, out = [];
-      for (let r = 0; r < m.rows; r++) {
-        const y = base + 104 + r * 104;
-        // 中央横梁：每行都有，迫使球从左右绕行，不能一条直线到底。
-        out.push({ type: "rect", x: W / 2, y: y + 46, w: 124, h: 17, map: siBase });
-        // 左右障碍交替：圆钉、方砖、三角、移动块、回溯块
-        for (let side = 0; side < 2; side++) {
-          const x = side === 0 ? 112 : W - 112;
-          const kind = (r + side + mi) % 8;
-          if (kind === 0) out.push({ type: "triangle", x, y: y + 4, w: 46, h: 32, dir: side ? -1 : 1, map: siBase });
-          else if (kind === 1 || kind === 2) out.push({ type: "rect", x, y: y + 4, w: 54, h: 20, map: siBase });
-          else if (kind === 3 && r % 2 === 0) out.push({ type: "rect", x, y: y + 4, w: 42, h: 18, baseX: x, move: { range: 9, speed: 1.1 + (mi % 3) * .14, phase: r + side }, map: siBase });
-          else if (kind === 4 && r === Math.floor(m.rows / 2)) out.push({ type: "reset", x, y: y + 4, w: 42, h: 28, map: siBase });
-          else out.push({ type: "circle", x, y: y + 4, r: m.peg, map: siBase });
+      const mode = mi % 5;
+      const add = o => { o.map = siBase; out.push(o); };
+      if (mode === 0 || mode === 4) {
+        // 单缺口滑道 / 混合滑道：缺口位置逐行变化
+        const gaps = [0.17, 0.34, 0.51, 0.68, 0.83];
+        for (let r = 0; r < m.rows; r++) {
+          const y = base + 108 + r * 104;
+          const gapW = (mode === 0 ? 98 : 84) + (mi % 4) * 5;
+          const gap = Math.max(gapW / 2 + 10, Math.min(W - gapW / 2 - 10, gaps[(mi * 3 + r * 2 + (mode === 4 ? 1 : 0)) % 5] * W + ((mi % 3) - 1) * 8));
+          const leftW = gap - gapW / 2, rightX = gap + gapW / 2;
+          if (leftW > 14) add({ type: "rect", x: leftW / 2, y, w: leftW, h: 14 + (mi % 3) * 2 });
+          if (W - rightX > 14) add({ type: "rect", x: (rightX + W) / 2, y, w: W - rightX, h: 14 + (mi % 3) * 2 });
+          const sideX = (r + mi) % 2 ? W - 52 : 52;
+          if (Math.abs(sideX - gap) > gapW / 2 + 38) {
+            const k = (r + mi) % 4;
+            if (k === 0) add({ type: "triangle", x: sideX, y: y - 22, w: 34, h: 26, dir: sideX < W / 2 ? 1 : -1 });
+            else if (k === 1) add({ type: "rect", x: sideX, y: y - 22, w: 40, h: 16, baseX: sideX, move: { range: 6, speed: 1.2, phase: r } });
+            else if (k === 2) add({ type: "reset", x: sideX, y: y - 22, w: 34, h: 24 });
+          }
         }
-        // 外沿的缓冲灯
-        out.push({ type: "circle", x: 48, y: y + 72, r: 13, map: siBase });
-        out.push({ type: "circle", x: W - 48, y: y + 72, r: 13, map: siBase });
+      } else if (mode === 1) {
+        // 双缺口闸门
+        for (let r = 0; r < m.rows; r++) {
+          const y = base + 108 + r * 104;
+          const g1 = W * (0.27 + ((mi + r) % 3) * .03), g2 = W * (0.70 + ((mi + r) % 2) * .03), gw = 70;
+          const blocks = [[0, g1 - gw / 2], [g1 + gw / 2, g2 - gw / 2], [g2 + gw / 2, W]];
+          for (const [a, b] of blocks) if (b - a > 14) add({ type: "rect", x: (a + b) / 2, y, w: b - a, h: 13 });
+          // 缺口中心不放障碍，保证双缺口可通行
+        }
+      } else if (mode === 2) {
+        // 阶梯平台：左右交替
+        for (let r = 0; r < m.rows; r++) {
+          const y = base + 108 + r * 104, left = (r + mi) % 2 === 0;
+          const x0 = left ? 0 : W * .38, x1 = left ? W * .62 : W;
+          add({ type: "rect", x: (x0 + x1) / 2, y, w: x1 - x0, h: 15 });
+          add({ type: "triangle", x: left ? x1 - 10 : x0 + 10, y: y - 18, w: 28, h: 24, dir: left ? 1 : -1 });
+          add({ type: "circle", x: left ? W - 56 : 56, y: y + 54, r: m.peg });
+        }
+      } else {
+        // 密集圆钉阵 + 中央挡板
+        for (let r = 0; r < m.rows; r++) {
+          const y = base + 108 + r * 104;
+          for (const x of [56, 142, 240, 338, 424]) {
+            if (x === 240) { if (r % 2 === 0) add({ type: "rect", x, y, w: 92, h: 15 }); continue; }
+            add({ type: r % 3 === 0 ? "triangle" : "circle", x, y: y + (r % 2 ? 18 : 0), r: m.peg, w: 36, h: 28, dir: 1 });
+          }
+        }
       }
-      out.push({ type: "circle", x: 68, y: base + SEG_H - 52, r: 24, map: siBase });
-      out.push({ type: "circle", x: W - 68, y: base + SEG_H - 52, r: 24, map: siBase });
+      add({ type: "circle", x: 68, y: base + SEG_H - 52, r: 22 });
+      add({ type: "circle", x: W - 68, y: base + SEG_H - 52, r: 22 });
       return out;
     }
 
@@ -388,7 +418,7 @@
             }
           }
         }
-        if (b.y >= total - 24 && !b.finished) finishBall(b);
+        if (b.y >= total + 10 && !b.finished) finishBall(b);
       }
       // 球与球
       for (let i = 0; i < state.balls.length; i++) for (let j = i + 1; j < state.balls.length; j++) {
@@ -402,10 +432,14 @@
           if (va > vc) { a.vx -= (va - vc) * nx; a.vy -= (va - vc) * ny; c.vx += (va - vc) * nx; c.vy += (va - vc) * ny; }
         }
       }
-      state.cameraTarget = Math.max(0, Math.min(total - H, Math.max(...state.balls.map(b => b.y)) - H * .42));
-      state.camera += (state.cameraTarget - state.camera) * Math.min(1, dt * 4.5);
-      // 最下方仍在地图中的活球所在图 → 实时换曲
+      // 与换曲一致：以当前最下方仍有活球的地图为镜头目标
       const active = Math.max(0, ...state.balls.filter(b => !b.finished).map(b => Math.min(state.maps.length - 1, Math.floor(b.y / SEG_H))));
+      const activeBalls = state.balls.filter(b => !b.finished && Math.floor(b.y / SEG_H) === active);
+      const leaderY = activeBalls.length ? Math.max(...activeBalls.map(b => b.y)) : active * SEG_H;
+      const mapTop = active * SEG_H;
+      const target = Math.max(0, Math.min(total - H, Math.max(mapTop - 20, leaderY - H * .56)));
+      state.cameraTarget = target;
+      state.camera += (state.cameraTarget - state.camera) * Math.min(1, dt * 4.2);
       if (state.phase === "racing" && active !== state.mapIndex) {
         state.mapIndex = active;
         const tr = MAPS[state.maps[active]].track;
@@ -437,7 +471,7 @@
 
     function finishBall(b) {
       if (b.finished) return;
-      b.finished = true; b.y = state.maps.length * SEG_H - 24; b.vy = 0;
+      b.finished = true; b.y = state.maps.length * SEG_H + 26; b.vy = 0;
       b.time = state.elapsed;
       state.finishOrder.push(b); b.rank = state.finishOrder.length;
       if (!state.winner) {

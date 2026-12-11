@@ -125,7 +125,7 @@
 
     function mapObstacles(mi, siBase, mapOnly) {
       const m = MAPS[mi], base = mapOnly ? 0 : START_H + (siBase || 0) * SEG_H, out = [];
-      const mode = mi % 5;
+      const mode = mi % 7;
       const add = o => { o.map = siBase; out.push(o); };
       if (mode === 0 || mode === 4) {
         const gaps = [0.18, 0.34, 0.51, 0.68, 0.82];
@@ -159,6 +159,22 @@
           const x0 = left ? 0 : W * .36, x1 = left ? W * .64 : W;
           add({ type: "rect", x: (x0 + x1) / 2, y, w: x1 - x0, h: 15, gapX: left ? x1 : x0, gapHalf: 44, angle: left ? .06 : -.06 });
         }
+      } else if (mode === 5) {
+        // 交错移动块
+        for (let r = 0; r < m.rows; r++) {
+          const y = base + 108 + r * 104;
+          for (let c = 0; c < 4; c++) {
+            const x = 62 + c * 118;
+            add({ type: "rect", x, y, w: 42, h: 14, baseX: x + (r % 2 ? 16 : -16), move: { range: 14, speed: 1.05 + c * .2, phase: r * 1.7 + c }, angle: c % 2 ? .06 : -.06 });
+          }
+        }
+      } else if (mode === 6) {
+        // 弹跳圆钉场
+        for (let r = 0; r < m.rows; r++) {
+          const y = base + 108 + r * 104;
+          const xs = r % 2 ? [60, 150, 240, 330, 420] : [100, 190, 290, 380];
+          for (const x of xs) add({ type: x === 240 ? "bouncy" : "circle", x, y: y + (r % 2 ? 20 : 0), r: x === 240 ? 22 : m.peg, bouncy: true });
+        }
       } else {
         for (let r = 0; r < m.rows; r++) {
           const y = base + 108 + r * 104;
@@ -175,7 +191,7 @@
       const r = 16;
       for (const o of obstacles) {
         if (o.type === "boost") continue;
-        if (o.type === "circle") { if (Math.hypot(x - o.x, y - o.y) < r + o.r) return true; }
+        if (o.type === "circle" || o.type === "bouncy") { if (Math.hypot(x - o.x, y - o.y) < r + o.r) return true; }
         else if (o.type === "reset") { if (Math.abs(x - o.x) < r + o.w / 2 && Math.abs(y - o.y) < r + o.h / 2) return true; }
         else {
           const range = o.move ? o.move.range : 0;
@@ -216,7 +232,7 @@
         const y = o.y * sy;
         c.fillStyle = o.type === "reset" ? "#b26cff" : o.type === "boost" ? "#56dff0" : o.type === "triangle" ? "#ff9e6a" : m.accent;
         c.strokeStyle = "rgba(255,245,210,.75)"; c.lineWidth = 1;
-        if (o.type === "circle") { c.beginPath(); c.arc(o.x * sx, y, o.r * sx, 0, Math.PI * 2); c.fill(); c.stroke(); }
+        if (o.type === "circle" || o.type === "bouncy") { c.beginPath(); c.arc(o.x * sx, y, o.r * sx, 0, Math.PI * 2); c.fill(); c.stroke(); }
         else if (o.type === "triangle") {
           c.beginPath(); c.moveTo(o.x * sx, y - o.h * sy * .5); c.lineTo(o.x * sx + o.w * sx * .5, y + o.h * sy * .5); c.lineTo(o.x * sx - o.w * sx * .5, y + o.h * sy * .5); c.closePath(); c.fill(); c.stroke();
         } else { c.save(); c.translate(o.x * sx, y); c.rotate(o.angle || 0); c.fillRect(-o.w * sx / 2, -o.h * sy / 2, o.w * sx, o.h * sy); c.strokeRect(-o.w * sx / 2, -o.h * sy / 2, o.w * sx, o.h * sy); c.restore(); }
@@ -365,11 +381,11 @@
         }
         if (state.ringTime >= 2.2) {
           state.phase = "racing"; state.last = 0;
+          // 环消失后保留球在环上的位置和切向速度，让球自然落入第一张地图
           for (const b of state.balls) {
-            b.x = W / 2 + (Math.random() - .5) * 220;
-            b.y = 310 + (Math.random() - .5) * 50;
-            b.vx = (Math.random() - .5) * 170;
-            b.vy = 40 + Math.random() * 60;
+            const tangent = b.angle + state.ringAngle + Math.PI / 2;
+            b.vx = Math.cos(tangent) * Math.max(70, state.ringSpeed * 34) + (Math.random() - .5) * 24;
+            b.vy = Math.max(20, Math.sin(tangent) * 28);
           }
         }
       } else if (state.phase === "racing") {
@@ -405,14 +421,15 @@
             }
             continue;
           }
-          if (o.type === "circle") {
+          if (o.type === "circle" || o.type === "bouncy") {
             const dx = b.x - o.x, dy = b.y - o.y, d = Math.hypot(dx, dy), min = b.r + o.r;
             if (d < min && d > .001) {
               const nx = dx / d, ny = dy / d;
               b.x = o.x + nx * (min + 1); b.y = o.y + ny * (min + 1);
               const vn = b.vx * nx + b.vy * ny;
               if (vn < 0) {
-                b.vx -= 2 * vn * nx * .62; b.vy -= 2 * vn * ny * .62;
+                const rest = o.type === "bouncy" ? 1.05 : .62;
+                b.vx -= (1 + rest) * vn * nx; b.vy -= (1 + rest) * vn * ny;
                 b.vx += (Math.random() - .5) * 70;
                 b.vy = Math.max(100, Math.min(560, b.vy));
               }
@@ -482,7 +499,8 @@
       const activeBalls = state.balls.filter(b => !b.finished && segOf(b) === active);
       const leaderY = activeBalls.length ? Math.max(...activeBalls.map(b => b.y)) : START_H + active * SEG_H;
       const mapTop = START_H + active * SEG_H;
-      const target = Math.max(0, Math.min(total - H, Math.max(mapTop - 20, leaderY - H * .56)));
+      const enteredMap = state.balls.some(b => !b.finished && b.y >= START_H - 20);
+      const target = enteredMap ? Math.max(0, Math.min(total - H, Math.max(mapTop - 20, leaderY - H * .56))) : 0;
       state.cameraTarget = target;
       state.camera += (state.cameraTarget - state.camera) * Math.min(1, dt * 4.2);
       if (state.phase === "racing" && active !== state.mapIndex) {
@@ -601,9 +619,9 @@
         const y = o.y - cam;
         if (y < -50 || y > H + 50) continue;
         ctx.save(); ctx.shadowColor = o.type === "reset" ? "#d08aff" : "#ffcf72"; ctx.shadowBlur = 10;
-        if (o.type === "circle") {
+        if (o.type === "circle" || o.type === "bouncy") {
           ctx.beginPath(); ctx.arc(o.x, y, o.r, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(238,184,100,.86)"; ctx.fill();
+          ctx.fillStyle = o.type === "bouncy" ? "rgba(255,120,90,.92)" : "rgba(238,184,100,.86)"; ctx.fill();
         } else if (o.type === "triangle") {
           ctx.beginPath(); ctx.moveTo(o.x, y - o.h / 2); ctx.lineTo(o.x + o.w / 2, y + o.h / 2); ctx.lineTo(o.x - o.w / 2, y + o.h / 2); ctx.closePath();
           ctx.fillStyle = "rgba(255,150,100,.88)"; ctx.fill();

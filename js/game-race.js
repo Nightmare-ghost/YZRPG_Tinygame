@@ -26,7 +26,12 @@
     { key: "sky", name: "天空花园", track: "kioku1", bg: ["#234453", "#08151d"], accent: "#9be8d0", rows: 4, cols: 6, peg: 17 },
     { key: "deep", name: "深海回廊", track: "fieldg2", bg: ["#102b44", "#040d17"], accent: "#75c8ff", rows: 5, cols: 6, peg: 15 },
     { key: "candy", name: "糖果街", track: "home_zyasin", bg: ["#4a2039", "#160811"], accent: "#ff9ed0", rows: 3, cols: 6, peg: 20 },
-    { key: "tower", name: "终夜钟楼", track: "demiurugosu2", bg: ["#2d2231", "#0b070d"], accent: "#e6cf9c", rows: 5, cols: 5, peg: 17 }
+    { key: "tower", name: "终夜钟楼", track: "demiurugosu2", bg: ["#2d2231", "#0b070d"], accent: "#e6cf9c", rows: 5, cols: 5, peg: 17 },
+    { key: "desert", name: "沙漠集市", track: "home_zyasin", bg: ["#4a321c", "#171006"], accent: "#ffc56e", rows: 4, cols: 6, peg: 15 },
+    { key: "bridge", name: "花火大桥", track: "dungeon_irias", bg: ["#332244", "#0d0718"], accent: "#ff9ec0", rows: 5, cols: 7, peg: 14 },
+    { key: "academy", name: "黑月学园", track: "dungeon_yousai", bg: ["#20293b", "#080c14"], accent: "#9fc0ff", rows: 4, cols: 5, peg: 19 },
+    { key: "clock", name: "黄金钟楼", track: "fieldg2", bg: ["#403522", "#130f09"], accent: "#f1d27a", rows: 6, cols: 6, peg: 14 },
+    { key: "abyss", name: "深渊棋盘", track: "singun_kuroalice", bg: ["#25122e", "#08040d"], accent: "#c18aff", rows: 5, cols: 6, peg: 16 }
   ];
 
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -110,21 +115,23 @@
 
     function mapObstacles(mi, siBase) {
       const m = MAPS[mi], base = (siBase || 0) * SEG_H, out = [];
-      const xs = [64, 172, 300, 416], ws = [56, 68, 68, 56];
       for (let r = 0; r < m.rows; r++) {
         const y = base + 104 + r * 104;
-        for (let c = 0; c < xs.length; c++) {
-          const x = xs[(c + r + mi) % xs.length] + (r % 2 ? 2 : 0);
-          const kind = (r * 2 + c + mi) % 11;
-          const w = ws[(c + mi) % ws.length];
-          if (kind === 0) out.push({ type: "triangle", x, y, w: 48, h: 34, dir: (r + c) % 2 ? -1 : 1, map: siBase });
-          else if (kind === 1 || kind === 2) out.push({ type: "rect", x, y, w: w + 8, h: 22, map: siBase });
-          else if (kind === 3 && c < 2) out.push({ type: "rect", x, y, w: 40, h: 20, baseX: x, move: { range: 9, speed: 1.1 + (mi % 3) * .15, phase: r + c }, map: siBase });
-          else if (kind === 4 && r === Math.floor(m.rows / 2) && (c === 0 || c === 3)) out.push({ type: "reset", x, y, w: 46, h: 32, map: siBase });
-          else out.push({ type: "circle", x, y, r: m.peg, map: siBase });
+        // 中央横梁：每行都有，迫使球从左右绕行，不能一条直线到底。
+        out.push({ type: "rect", x: W / 2, y: y + 46, w: 124, h: 17, map: siBase });
+        // 左右障碍交替：圆钉、方砖、三角、移动块、回溯块
+        for (let side = 0; side < 2; side++) {
+          const x = side === 0 ? 112 : W - 112;
+          const kind = (r + side + mi) % 8;
+          if (kind === 0) out.push({ type: "triangle", x, y: y + 4, w: 46, h: 32, dir: side ? -1 : 1, map: siBase });
+          else if (kind === 1 || kind === 2) out.push({ type: "rect", x, y: y + 4, w: 54, h: 20, map: siBase });
+          else if (kind === 3 && r % 2 === 0) out.push({ type: "rect", x, y: y + 4, w: 42, h: 18, baseX: x, move: { range: 9, speed: 1.1 + (mi % 3) * .14, phase: r + side }, map: siBase });
+          else if (kind === 4 && r === Math.floor(m.rows / 2)) out.push({ type: "reset", x, y: y + 4, w: 42, h: 28, map: siBase });
+          else out.push({ type: "circle", x, y: y + 4, r: m.peg, map: siBase });
         }
-        // 中段再加一颗偏置圆钉，避免中央完全空掉
-        if ((r + mi) % 2 === 0) out.push({ type: "circle", x: W / 2 + ((r + mi) % 4 === 0 ? -34 : 34), y: y + 42, r: 14, map: siBase });
+        // 外沿的缓冲灯
+        out.push({ type: "circle", x: 48, y: y + 72, r: 13, map: siBase });
+        out.push({ type: "circle", x: W - 48, y: y + 72, r: 13, map: siBase });
       }
       out.push({ type: "circle", x: 68, y: base + SEG_H - 52, r: 24, map: siBase });
       out.push({ type: "circle", x: W - 68, y: base + SEG_H - 52, r: 24, map: siBase });

@@ -125,8 +125,8 @@
           const gapW = (mode === 0 ? 98 : 84) + (mi % 4) * 5;
           const gap = Math.max(gapW / 2 + 10, Math.min(W - gapW / 2 - 10, gaps[(mi * 3 + r * 2 + (mode === 4 ? 1 : 0)) % 5] * W + ((mi % 3) - 1) * 8));
           const leftW = gap - gapW / 2, rightX = gap + gapW / 2;
-          if (leftW > 14) add({ type: "rect", x: leftW / 2, y, w: leftW, h: 14 + (mi % 3) * 2 });
-          if (W - rightX > 14) add({ type: "rect", x: (rightX + W) / 2, y, w: W - rightX, h: 14 + (mi % 3) * 2 });
+          if (leftW > 14) add({ type: "rect", x: leftW / 2, y, w: leftW, h: 14 + (mi % 3) * 2, gapX: gap, gapHalf: gapW / 2 });
+          if (W - rightX > 14) add({ type: "rect", x: (rightX + W) / 2, y, w: W - rightX, h: 14 + (mi % 3) * 2, gapX: gap, gapHalf: gapW / 2 });
           const sideX = (r + mi) % 2 ? W - 52 : 52;
           if (Math.abs(sideX - gap) > gapW / 2 + 38) {
             const k = (r + mi) % 4;
@@ -141,7 +141,7 @@
           const y = base + 108 + r * 104;
           const g1 = W * (0.27 + ((mi + r) % 3) * .03), g2 = W * (0.70 + ((mi + r) % 2) * .03), gw = 70;
           const blocks = [[0, g1 - gw / 2], [g1 + gw / 2, g2 - gw / 2], [g2 + gw / 2, W]];
-          for (const [a, b] of blocks) if (b - a > 14) add({ type: "rect", x: (a + b) / 2, y, w: b - a, h: 13 });
+          for (const [a, b] of blocks) if (b - a > 14) add({ type: "rect", x: (a + b) / 2, y, w: b - a, h: 13, gapX: (a === 0 ? g1 : (b === W ? g2 : g1)), gapHalf: gw / 2 });
           // 缺口中心不放障碍，保证双缺口可通行
         }
       } else if (mode === 2) {
@@ -149,7 +149,7 @@
         for (let r = 0; r < m.rows; r++) {
           const y = base + 108 + r * 104, left = (r + mi) % 2 === 0;
           const x0 = left ? 0 : W * .38, x1 = left ? W * .62 : W;
-          add({ type: "rect", x: (x0 + x1) / 2, y, w: x1 - x0, h: 15 });
+          add({ type: "rect", x: (x0 + x1) / 2, y, w: x1 - x0, h: 15, gapX: left ? x1 : x0, gapHalf: 42 });
           add({ type: "triangle", x: left ? x1 - 10 : x0 + 10, y: y - 18, w: 28, h: 24, dir: left ? 1 : -1 });
           add({ type: "circle", x: left ? W - 56 : 56, y: y + 54, r: m.peg });
         }
@@ -414,7 +414,14 @@
             } else {
               const dir = b.y < o.y ? -1 : 1;
               b.y = o.y + dir * hh;
-              b.vy = dir * Math.max(100, Math.abs(b.vy) * .55);
+              if (dir === -1 && o.gapX != null) {
+                // 平台顶面：向最近的缺口横向导流，避免球在横梁上反复弹跳
+                const toward = o.gapX > b.x ? 1 : -1;
+                b.vx = toward * Math.max(160, Math.abs(b.vx) * 1.1);
+                b.vy = 90;
+              } else {
+                b.vy = dir * Math.max(100, Math.abs(b.vy) * .55);
+              }
             }
           }
         }

@@ -5,7 +5,7 @@
   "use strict";
   const YZ = global.YZ;
   const { util, audio } = YZ;
-  const W = 480, H = 720, SEG_H = 560;
+  const W = 480, H = 720, SEG_H = 560, START_H = 430;
   const MAX_BALLS = 16, MIN_MAPS = 3, MAX_MAPS = 10;
   const TRACKS = {
     white: "dungeon_irias", black: "fieldm", ruka: "boss_chaosruka2",
@@ -31,7 +31,13 @@
     { key: "bridge", name: "花火大桥", track: "dungeon_irias", bg: ["#ffeef4", "#ffc7dc"], accent: "#9b3e5f", rows: 5, cols: 7, peg: 13 },
     { key: "academy", name: "黑月学园", track: "dungeon_yousai", bg: ["#edf3ff", "#c3d6ff"], accent: "#3a568f", rows: 4, cols: 5, peg: 18 },
     { key: "clock", name: "黄金钟楼", track: "fieldg2", bg: ["#fff8db", "#e5cf8c"], accent: "#80611c", rows: 6, cols: 6, peg: 13 },
-    { key: "abyss", name: "深渊棋盘", track: "singun_kuroalice", bg: ["#f4ecff", "#d2bdf3"], accent: "#5d3d78", rows: 5, cols: 6, peg: 15 }
+    { key: "abyss", name: "深渊棋盘", track: "singun_kuroalice", bg: ["#f4ecff", "#d2bdf3"], accent: "#5d3d78", rows: 5, cols: 6, peg: 15 },
+    { key: "dawn", name: "晨曦庭院", track: "dungeon_irias", bg: ["#fff9e8", "#ffe2b8"], accent: "#9c6a30", rows: 4, cols: 6, peg: 15 },
+    { key: "goldfish", name: "金鱼灯笼街", track: "home_zyasin", bg: ["#fff0ea", "#ffc4b5"], accent: "#a34a36", rows: 5, cols: 6, peg: 14 },
+    { key: "snow", name: "雪夜车站", track: "fieldm", bg: ["#f2f7ff", "#c8dcf2"], accent: "#466488", rows: 4, cols: 5, peg: 18 },
+    { key: "coral", name: "珊瑚剧场", track: "dungeon_tower2", bg: ["#eafff9", "#bdeade"], accent: "#2e7c75", rows: 5, cols: 7, peg: 14 },
+    { key: "thunder", name: "雷鸣高塔", track: "boss_chaos5", bg: ["#fff6da", "#e8cf8c"], accent: "#7f5b1b", rows: 6, cols: 6, peg: 13 },
+    { key: "day", name: "白昼花园", track: "kioku1", bg: ["#f6fff0", "#d6ecc4"], accent: "#51733e", rows: 4, cols: 6, peg: 16 }
   ];
 
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -47,7 +53,7 @@
       maps: [], balls: [], selectedBalls: [], pegs: [],
       camera: 0, cameraTarget: 0, raf: 0, last: 0, elapsed: 0, ringTime: 0,
       finishOrder: [], winner: null, winnerTrack: "", currentTrack: "", mapIndex: 0,
-      setupTrack: "", token: 0
+      setupTrack: "", token: 0, ringAngle: 0, ringSpeed: 0
     };
     const headCache = {};
     const imgFor = src => {
@@ -117,8 +123,8 @@
       musicEl.textContent = "♫ 开局曲 · " + state.setupTrack;
     }
 
-    function mapObstacles(mi, siBase) {
-      const m = MAPS[mi], base = (siBase || 0) * SEG_H, out = [];
+    function mapObstacles(mi, siBase, mapOnly) {
+      const m = MAPS[mi], base = mapOnly ? 0 : START_H + (siBase || 0) * SEG_H, out = [];
       const mode = mi % 5;
       const add = o => { o.map = siBase; out.push(o); };
       if (mode === 0 || mode === 4) {
@@ -180,7 +186,7 @@
     }
 
     function mapPassable(mi) {
-      const obstacles = mapObstacles(mi, 0);
+      const obstacles = mapObstacles(mi, 0, true);
       const step = 8;
       const nx = Math.floor(W / step), ny = Math.floor(SEG_H / step);
       const sx = Math.floor(W / 2 / step), sy = 1;
@@ -206,7 +212,7 @@
       const g = c.createLinearGradient(0, 0, 0, cv.height);
       g.addColorStop(0, m.bg[0]); g.addColorStop(1, m.bg[1]);
       c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
-      for (const o of mapObstacles(mi, 0)) {
+      for (const o of mapObstacles(mi, 0, true)) {
         const y = o.y * sy;
         c.fillStyle = o.type === "reset" ? "#b26cff" : o.type === "boost" ? "#56dff0" : o.type === "triangle" ? "#ff9e6a" : m.accent;
         c.strokeStyle = "rgba(255,245,210,.75)"; c.lineWidth = 1;
@@ -222,13 +228,13 @@
         const pos = state.maps.indexOf(i);
         return '<button class="race-map-card' + (pos >= 0 ? " selected" : "") + '" type="button" data-map="' + i + '">' +
           '<canvas class="race-map-thumb" width="96" height="54" data-thumb="' + i + '" aria-hidden="true"></canvas>' +
-          '<strong>' + m.name + '</strong>' +
+
           (pos >= 0 ? '<b class="race-map-num">' + (pos + 1) + '</b>' : "") +
           '</button>';
       }).join("");
       mapListEl.querySelectorAll("[data-thumb]").forEach(cv => drawThumb(cv, Number(cv.dataset.thumb)));
       mapSelectedEl.innerHTML = state.maps.length
-        ? state.maps.map((mi, i) => '<span class="race-map-chip"><b>' + (i + 1) + '</b>' + MAPS[mi].name + '</span>').join("")
+        ? state.maps.map((mi, i) => '<span class="race-map-chip"><b>' + (i + 1) + '</b></span>').join("")
         : '<span class="race-map-empty">尚未选择地图</span>';
       orderEl.textContent = state.maps.length + " 张";
       root.querySelectorAll("[data-map]").forEach(btn => btn.addEventListener("click", () => {
@@ -309,7 +315,8 @@
       state.selectedBalls = picked.map(p => p.key);
       buildTrack();
       state.phase = "ring"; state.over = false; state.paused = false; state.elapsed = 0;
-      state.ringTime = 0; state.finishOrder = []; state.winner = null; state.winnerTrack = "";
+      state.ringTime = 0; state.ringAngle = 0; state.ringSpeed = .6;
+      state.finishOrder = []; state.winner = null; state.winnerTrack = "";
       state.camera = 0; state.cameraTarget = 0; state.currentTrack = "";
       state.last = 0; state.token++;
       updateRank();
@@ -322,7 +329,7 @@
       state.raf = requestAnimationFrame(loop);
       audio.playTrack(MAPS[state.maps[0]].track);
       state.currentTrack = MAPS[state.maps[0]].track;
-      musicEl.textContent = "♫ " + MAPS[state.maps[0]].name + " · " + state.currentTrack;
+      musicEl.textContent = "♫ " + state.currentTrack;
       audio.sfx("start");
     }
 
@@ -345,22 +352,24 @@
       state.elapsed += dt * 1000;
       if (state.phase === "ring") {
         state.ringTime += dt;
-        const k = Math.min(1, state.ringTime / 1.35);
+        state.ringSpeed = Math.min(4.2, state.ringSpeed + dt * 2.4);
+        state.ringAngle += state.ringSpeed * dt;
+        const k = Math.min(1, state.ringTime / 2.2);
         for (const b of state.balls) {
-          const a = b.angle + state.ringTime * 3.4;
-          const rad = 72 * (1 - k * .55);
+          const a = b.angle + state.ringAngle;
+          const rad = 116 * (1 - k * .18);
           b.x = W / 2 + Math.cos(a) * rad;
-          b.y = 96 + Math.sin(a) * rad * .56;
-          b.vx = Math.cos(a + Math.PI / 2) * 160;
-          b.vy = Math.sin(a + Math.PI / 2) * 160;
+          b.y = 214 + Math.sin(a) * rad * .54;
+          b.vx = Math.cos(a + Math.PI / 2) * state.ringSpeed * 34;
+          b.vy = Math.sin(a + Math.PI / 2) * state.ringSpeed * 34;
         }
-        if (state.ringTime >= 1.35) {
+        if (state.ringTime >= 2.2) {
           state.phase = "racing"; state.last = 0;
           for (const b of state.balls) {
-            b.x = W / 2 + (Math.random() - .5) * 180;
-            b.y = 82 + (Math.random() - .5) * 30;
-            b.vx = (Math.random() - .5) * 260;
-            b.vy = 40 + Math.random() * 80;
+            b.x = W / 2 + (Math.random() - .5) * 220;
+            b.y = 310 + (Math.random() - .5) * 50;
+            b.vx = (Math.random() - .5) * 170;
+            b.vy = 40 + Math.random() * 60;
           }
         }
       } else if (state.phase === "racing") {
@@ -371,7 +380,7 @@
     }
 
     function update(dt) {
-      const total = state.maps.length * SEG_H;
+      const total = START_H + state.maps.length * SEG_H;
       const t = state.elapsed / 1000;
       for (const o of state.pegs) if (o.move) o.x = o.baseX + Math.sin(t * o.move.speed + o.move.phase) * o.move.range;
       for (const b of state.balls) {
@@ -468,10 +477,11 @@
         }
       }
       // 与换曲一致：以当前最下方仍有活球的地图为镜头目标
-      const active = Math.max(0, ...state.balls.filter(b => !b.finished).map(b => Math.min(state.maps.length - 1, Math.floor(b.y / SEG_H))));
-      const activeBalls = state.balls.filter(b => !b.finished && Math.floor(b.y / SEG_H) === active);
-      const leaderY = activeBalls.length ? Math.max(...activeBalls.map(b => b.y)) : active * SEG_H;
-      const mapTop = active * SEG_H;
+      const segOf = b => Math.max(0, Math.min(state.maps.length - 1, Math.floor((b.y - START_H) / SEG_H)));
+      const active = Math.max(0, ...state.balls.filter(b => !b.finished).map(segOf));
+      const activeBalls = state.balls.filter(b => !b.finished && segOf(b) === active);
+      const leaderY = activeBalls.length ? Math.max(...activeBalls.map(b => b.y)) : START_H + active * SEG_H;
+      const mapTop = START_H + active * SEG_H;
       const target = Math.max(0, Math.min(total - H, Math.max(mapTop - 20, leaderY - H * .56)));
       state.cameraTarget = target;
       state.camera += (state.cameraTarget - state.camera) * Math.min(1, dt * 4.2);
@@ -480,8 +490,8 @@
         const tr = MAPS[state.maps[active]].track;
         if (tr !== state.currentTrack) {
           state.currentTrack = tr; audio.playTrack(tr);
-          musicEl.textContent = "♫ " + MAPS[state.maps[active]].name + " · " + tr;
-          mapLabelEl.textContent = (active + 1) + " / " + state.maps.length + " · " + MAPS[state.maps[active]].name;
+          musicEl.textContent = "♫ " + tr;
+          mapLabelEl.textContent = (active + 1) + " / " + state.maps.length;
           audio.sfx("check");
         }
       }
@@ -524,7 +534,7 @@
 
     function finishBall(b) {
       if (b.finished) return;
-      b.finished = true; b.y = state.maps.length * SEG_H + 26; b.vy = 0;
+      b.finished = true; b.y = START_H + state.maps.length * SEG_H + 26; b.vy = 0;
       b.time = state.elapsed;
       state.finishOrder.push(b); b.rank = state.finishOrder.length;
       if (!state.winner) {
@@ -549,6 +559,7 @@
       ).join("");
       overlay.hidden = false;
       overlay.innerHTML = '<div class="race-result"><p class="kicker">FESTIVAL CHAMPION</p>' +
+        '<img class="race-result-full" src="' + (w.p.fullArt || w.p.head || "") + '" alt="">' +
         '<div class="race-champion"><img src="' + (w.p.head || "") + '" alt=""><div><h3>祭典冠军</h3><p class="race-result-name">' +
         util.escapeHtml(w.p.displayName || w.p.name) + '</p></div></div>' +
         '<p class="race-result-meta">' + util.escapeHtml(factionOf(w.p)) + ' · ' + fmtT(w.time) + ' · ' + state.maps.length + ' 张地图 · 冠军曲 ' + state.winnerTrack + '</p>' +
@@ -563,17 +574,25 @@
 
     function draw() {
       ctx.clearRect(0, 0, W, H);
-      const total = state.maps.length * SEG_H;
+      const total = START_H + state.maps.length * SEG_H;
       const cam = Math.max(0, Math.min(total - H, state.camera));
-      const visible = state.maps.map((mi, i) => i).filter(i => (i + 1) * SEG_H > cam && i * SEG_H < cam + H);
+      const visible = state.maps.map((mi, i) => i).filter(i => START_H + (i + 1) * SEG_H > cam && START_H + i * SEG_H < cam + H);
+      // 起点空区：除了圆环，没有障碍
+      if (cam < START_H) {
+        const g0 = ctx.createLinearGradient(0, -cam, 0, START_H - cam);
+        g0.addColorStop(0, "#fffdf4"); g0.addColorStop(1, "#ffe8c4");
+        ctx.fillStyle = g0; ctx.fillRect(0, -cam, W, START_H);
+        ctx.fillStyle = "rgba(120,73,40,.22)"; ctx.font = "700 10px 'Microsoft YaHei',sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("START · 出发区", W / 2, START_H - cam - 24);
+      }
       for (const si of visible) {
-        const m = MAPS[state.maps[si]], y0 = si * SEG_H - cam;
+        const m = MAPS[state.maps[si]], y0 = START_H + si * SEG_H - cam;
         const g = ctx.createLinearGradient(0, y0, 0, y0 + SEG_H);
         g.addColorStop(0, m.bg[0]); g.addColorStop(1, m.bg[1]);
         ctx.fillStyle = g; ctx.fillRect(0, y0, W, SEG_H);
         ctx.save(); ctx.globalAlpha = .75; ctx.fillStyle = m.accent;
         ctx.font = "700 12px 'Microsoft YaHei',sans-serif"; ctx.textAlign = "center";
-        ctx.fillText((si + 1) + " · " + m.name, W / 2, y0 + 26);
+        ctx.fillText(String(si + 1), W / 2, y0 + 26);
         ctx.strokeStyle = m.accent; ctx.globalAlpha = .18; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(20, y0 + 36); ctx.lineTo(W - 20, y0 + 36); ctx.stroke();
         ctx.restore();
@@ -615,10 +634,11 @@
     }
 
     function drawRing() {
-      ctx.save(); ctx.translate(W / 2, 96); ctx.rotate(state.ringTime * 1.8);
-      ctx.strokeStyle = "rgba(255,225,150,.85)"; ctx.lineWidth = 3; ctx.shadowColor = "#ffe6a0"; ctx.shadowBlur = 18;
-      ctx.beginPath(); ctx.ellipse(0, 0, 82, 48, 0, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([8, 10]); ctx.beginPath(); ctx.ellipse(0, 0, 66, 38, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.translate(W / 2, 214); ctx.rotate(state.ringAngle);
+      ctx.strokeStyle = "rgba(220,145,55,.9)"; ctx.lineWidth = 5; ctx.shadowColor = "#ffe0a0"; ctx.shadowBlur = 22;
+      ctx.beginPath(); ctx.ellipse(0, 0, 124, 66, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([12, 10]); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,245,205,.9)";
+      ctx.beginPath(); ctx.ellipse(0, 0, 104, 55, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     }
 
     function drawBall(b, y, finished) {
@@ -678,6 +698,6 @@
     desc: "把 3–10 张祭典地图拼成一条长赛道，选 3–16 颗棋子从旋转环中起跑。球球数值完全相同，最快抵达最下层者胜。",
     emblem: '<span class="race-card-emblem"><img src="img/ball/icon-5.png" alt="祭典竞速"></span>',
     mount,
-    cardStat() { return "15 张地图 · 最多 16 球"; }
+    cardStat() { return "26 张地图 · 最多 16 球"; }
   };
 })(window);

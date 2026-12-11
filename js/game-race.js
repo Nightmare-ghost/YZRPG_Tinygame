@@ -321,6 +321,7 @@
       state.ringTime = 0; state.finishOrder = []; state.winner = null; state.winnerTrack = "";
       state.camera = 0; state.cameraTarget = 0; state.currentTrack = "";
       state.last = 0; state.token++;
+      updateRank();
       setupEl.hidden = true; playEl.hidden = false; overlay.hidden = true; overlay.innerHTML = "";
       root.querySelector("#race-start").textContent = "比赛中…";
       root.querySelector("#race-start").disabled = true;
@@ -386,14 +387,15 @@
         if (b.finished) continue;
         b.resetFlash = Math.max(0, (b.resetFlash || 0) - dt);
         b.slowZone = Math.max(0, (b.slowZone || 0) - dt);
-        b.vy += (520 + Math.max(0, t - 6) * 160) * (b.slowZone > 0 ? .42 : 1) * dt;
+        b.vy += (360 + Math.max(0, t - 15) * 90) * (b.slowZone > 0 ? .55 : 1) * dt;
+        if (b.vy > 620) b.vy = 620;
         b.x += b.vx * dt; b.y += b.vy * dt;
         if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * .7; }
         if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * .7; }
         for (const o of state.pegs) {
           if (o.type === "boost") {
             if (Math.abs(b.x - o.x) < b.r + o.w / 2 && Math.abs(b.y - o.y) < b.r + o.h / 2) {
-              b.vy = Math.min(900, b.vy + 190); b.vx += (Math.random() - .5) * 90; b.boostFlash = .35;
+              b.vy = Math.min(700, b.vy + 100); b.vx += (Math.random() - .5) * 55; b.boostFlash = .35;
             }
             continue;
           }
@@ -431,11 +433,11 @@
               if (dir === -1 && o.gapX != null) {
                 // 平台顶面：向最近的缺口横向导流，避免球在横梁上反复弹跳
                 const toward = o.gapX > b.x ? 1 : -1;
-                b.vx = toward * Math.max(160, Math.abs(b.vx) * 1.1);
-                b.vy = 90; b.slowZone = .9;
-                if (o.angle) b.vx += Math.sin(o.angle) * 120;
+                b.vx = toward * Math.min(120, Math.max(55, Math.abs(b.vx) * .75));
+                b.vy = Math.max(35, Math.min(90, Math.abs(b.vy) * .25));
+                b.slowZone = .8;
               } else {
-                b.vy = dir * Math.max(100, Math.abs(b.vy) * .55);
+                b.vy = dir === 1 ? Math.max(40, Math.min(120, Math.abs(b.vy) * .45)) : 0;
               }
             }
           }
@@ -491,13 +493,15 @@
         if (b.finished) return 1;
         return b.y - a.y;
       });
-      rankEl.innerHTML = sorted.map((b, i) => {
+      const rows = sorted.map((b, i) => {
         const status = b.finished ? fmtT(b.time) : Math.min(99, Math.floor(Math.max(0, b.y) / SEG_H) + 1) + " 图";
         return '<div class="race-rank-row' + (b.finished && b.rank === 1 ? " winner" : "") + '">' +
           '<b>' + (b.finished ? b.rank : i + 1) + '</b><img src="' + (b.p.head || "") + '" alt="">' +
           '<span title="' + util.escapeHtml(b.p.displayName || b.p.name) + '">' + util.escapeHtml((b.p.displayName || b.p.name || "").replace(/[（(].*$/, "")) + '</span>' +
           '<em>' + status + '</em></div>';
-      }).join("");
+      });
+      while (rows.length < 10) rows.push('<div class="race-rank-row empty"><b>' + (rows.length + 1) + '</b><img alt=""><span>—</span><em>—</em></div>');
+      rankEl.innerHTML = rows.join("");
     }
 
     function resetBall(b, mapIndex) {

@@ -145,3 +145,39 @@
 .race-rank-row.winner{background:rgba(255,214,130,.55);border:1px solid rgba(180,111,48,.28)}
 .race-rank-row.winner b{color:#a14f1c}
 @media (max-width:900px){.race-run{flex-direction:column;align-items:center}.race-rank{width:min(100%,460px);flex:none;max-height:180px;order:2}}
+
+/* 右侧独立排行榜：占满高度，10 个位置平分 */
+.race-run{
+  display:grid !important;grid-template-columns:minmax(0,1fr) minmax(260px,300px) !important;
+  align-items:stretch !important;height:100%;min-height:0;gap:14px !important
+}
+.race-stage{justify-self:center;align-self:center;width:min(100%,calc((100dvh - 170px) * .6667),600px) !important;max-height:100% !important}
+.race-rank{
+  width:auto !important;flex:none !important;max-height:none !important;height:auto !important;align-self:stretch !important;
+  display:flex;flex-direction:column;min-height:0;border-radius:12px
+}
+.race-rank-head{padding:10px 12px !important}
+.race-rank-head h3{font-size:20px !important;letter-spacing:.12em !important}
+.race-rank-head span{font-size:11px !important}
+.race-rank-list{
+  flex:1 1 auto;min-height:0;height:calc(100% - 48px);display:flex;flex-direction:column;gap:4px;
+  padding:6px !important;overflow-y:auto !important;overflow-x:hidden
+}
+.race-rank-row{
+  flex:0 0 calc(9.3% - 2px) !important;min-height:0;display:grid !important;
+  grid-template-columns:30px 38px minmax(0,1fr) auto !important;gap:7px !important;padding:3px 8px !important;
+  border-radius:7px !important;font-size:clamp(13px,1.15vw,18px) !important;line-height:1.15
+}
+.race-rank-row b{font-size:clamp(14px,1.2vw,20px) !important}
+.race-rank-row img{width:34px !important;height:34px !important;border-width:2px !important}
+.race-rank-row span{font-size:clamp(13px,1.1vw,18px) !important}
+.race-rank-row em{font-size:clamp(11px,1vw,16px) !important}
+.race-rank-row.empty{opacity:.38;background:rgba(170,105,50,.025) !important}
+.race-rank-row.empty img{background:rgba(170,105,50,.06)}
+@media (max-width:1100px){
+  .race-run{grid-template-columns:minmax(0,1fr) 270px !important;gap:9px !important}
+}
+@media (max-width:900px){
+  .race-run{grid-template-columns:1fr !important;height:auto}
+  .race-rank{width:min(100%,560px) !important;height:300px !important;justify-self:center}
+}

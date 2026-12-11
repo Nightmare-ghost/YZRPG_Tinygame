@@ -181,3 +181,5 @@
   .race-run{grid-template-columns:1fr !important;height:auto}
   .race-rank{width:min(100%,560px) !important;height:300px !important;justify-self:center}
 }
+
+.race-result-full{display:block;width:min(100%,150px);height:auto;max-height:240px;object-fit:contain;margin:0 auto 4px;filter:drop-shadow(0 12px 24px rgba(120,60,20,.25))}

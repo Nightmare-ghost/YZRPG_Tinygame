@@ -326,7 +326,7 @@
       if (!picked.length) return;
       state.balls = picked.map((p, i) => ({
         p, x: 0, y: 0, vx: 0, vy: 0, r: 16, img: imgFor(p.head || ""),
-        color: p.side === "red" ? "#f4c74e" : "#a97ae8", finished: false, rank: 0, time: 0, rot: 0, angle: i * Math.PI * 2 / picked.length
+        color: p.side === "red" ? "#f4c74e" : "#a97ae8", finished: false, rank: 0, time: 0, rot: 0, stuck: 0, lastY: 0, rescue: 0, angle: i * Math.PI * 2 / picked.length
       }));
       state.selectedBalls = picked.map(p => p.key);
       buildTrack();
@@ -403,6 +403,12 @@
         if (b.finished) continue;
         b.resetFlash = Math.max(0, (b.resetFlash || 0) - dt);
         b.slowZone = Math.max(0, (b.slowZone || 0) - dt);
+        if (Math.abs(b.y - (b.lastY || 0)) < 1.2) b.stuck = (b.stuck || 0) + dt; else { b.stuck = 0; b.lastY = b.y; }
+        if (b.stuck > .9) {
+          b.stuck = 0; b.lastY = b.y; b.rescue = (b.rescue || 0) + 1;
+          b.vy = Math.max(150, b.vy); b.vx = (Math.random() - .5) * 150;
+          if (b.rescue % 3 === 0) b.y += 34;
+        }
         b.vy += (360 + Math.max(0, t - 15) * 90) * (b.slowZone > 0 ? .55 : 1) * dt;
         if (b.vy > 620) b.vy = 620;
         b.x += b.vx * dt; b.y += b.vy * dt; b.rot = (b.rot || 0) + b.vx * dt / b.r;
@@ -706,7 +712,7 @@
       isOver() { return state.phase === "result"; },
       escape() { return false; }
     };
-    try { if (new URLSearchParams(location.search).has("debug")) handle._debug = { state, MAPS, mapPassable, mapObstacles, startRace, pickRandomMaps, pickRandomBalls, buildTrack, finishBall }; } catch (e) { /* ignore */ }
+    try { if (new URLSearchParams(location.search).has("debug")) handle._debug = { state, MAPS, mapPassable, mapObstacles, update, startRace, pickRandomMaps, pickRandomBalls, buildTrack, finishBall }; } catch (e) { /* ignore */ }
     return handle;
   }
 

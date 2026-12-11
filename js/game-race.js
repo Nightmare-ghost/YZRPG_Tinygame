@@ -37,7 +37,11 @@
     { key: "snow", name: "雪夜车站", track: "fieldm", bg: ["#f2f7ff", "#c8dcf2"], accent: "#466488", rows: 4, cols: 5, peg: 18 },
     { key: "coral", name: "珊瑚剧场", track: "dungeon_tower2", bg: ["#eafff9", "#bdeade"], accent: "#2e7c75", rows: 5, cols: 7, peg: 14 },
     { key: "thunder", name: "雷鸣高塔", track: "boss_chaos5", bg: ["#fff6da", "#e8cf8c"], accent: "#7f5b1b", rows: 6, cols: 6, peg: 13 },
-    { key: "day", name: "白昼花园", track: "kioku1", bg: ["#f6fff0", "#d6ecc4"], accent: "#51733e", rows: 4, cols: 6, peg: 16 }
+    { key: "day", name: "白昼花园", track: "kioku1", bg: ["#f6fff0", "#d6ecc4"], accent: "#51733e", rows: 4, cols: 6, peg: 16 },
+    { key: "diamond", name: "菱形回廊", track: "dungeon_tower2", bg: ["#effcff", "#c5eaf2"], accent: "#397783", rows: 5, cols: 6, peg: 14 },
+    { key: "ring", name: "星环剧场", track: "fieldm", bg: ["#fff4e6", "#ffd9b8"], accent: "#9a5a2c", rows: 5, cols: 6, peg: 13 },
+    { key: "cross", name: "十字高塔", track: "singun_kessen_g", bg: ["#f1f1ff", "#cfd0f2"], accent: "#51538c", rows: 4, cols: 5, peg: 16 },
+    { key: "bounce", name: "弹跳花园", track: "kioku1", bg: ["#effff5", "#c5edd8"], accent: "#3a7b58", rows: 4, cols: 6, peg: 14 }
   ];
 
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -125,7 +129,7 @@
 
     function mapObstacles(mi, siBase, mapOnly) {
       const m = MAPS[mi], base = mapOnly ? 0 : START_H + (siBase || 0) * SEG_H, out = [];
-      const mode = mi % 7;
+      const mode = mi >= 26 ? (mi === 26 ? 7 : mi === 27 ? 8 : mi === 28 ? 9 : 6) : mi % 7;
       const add = o => { o.map = siBase; out.push(o); };
       if (mode === 0 || mode === 4) {
         const gaps = [0.18, 0.34, 0.51, 0.68, 0.82];
@@ -158,6 +162,32 @@
           const y = base + 108 + r * 104, left = (r + mi) % 2 === 0;
           const x0 = left ? 0 : W * .36, x1 = left ? W * .64 : W;
           add({ type: "rect", x: (x0 + x1) / 2, y, w: x1 - x0, h: 15, gapX: left ? x1 : x0, gapHalf: 44, angle: left ? .06 : -.06 });
+        }
+      } else if (mode === 7) {
+        // 菱形阵：参考原版的多边形碰撞体
+        for (let r = 0; r < m.rows; r++) {
+          const y = base + 108 + r * 104;
+          for (let c = 0; c < 3; c++) {
+            const x = 110 + c * 130 + (r % 2 ? 24 : 0);
+            add({ type: "diamond", x, y: y + (c % 2 ? 18 : -14), w: 58, h: 58, angle: Math.PI / 4 });
+          }
+        }
+      } else if (mode === 8) {
+        // 星环剧场：围绕中央的环形圆钉
+        for (let r = 0; r < m.rows; r++) {
+          const y = base + 108 + r * 98, cx = W / 2 + (r % 2 ? -38 : 38), cy = y + 12;
+          for (let k = 0; k < 7; k++) {
+            const a = k / 7 * Math.PI * 2 + r * .4;
+            add({ type: "circle", x: cx + Math.cos(a) * 112, y: cy + Math.sin(a) * 42, r: m.peg });
+          }
+          add({ type: "bouncy", x: cx, y: cy, r: 24 });
+        }
+      } else if (mode === 9) {
+        // 十字高塔：交叉斜杠，保留可绕行缺口
+        for (let r = 0; r < m.rows; r++) {
+          const y = base + 108 + r * 104;
+          add({ type: "rect", x: W / 2, y, w: 230, h: 13, angle: .16, gapX: W / 2 + 90, gapHalf: 34 });
+          add({ type: "rect", x: W / 2, y: y + 34, w: 230, h: 13, angle: -.16, gapX: W / 2 - 90, gapHalf: 34 });
         }
       } else if (mode === 5) {
         // 交错移动块
@@ -628,6 +658,10 @@
         if (o.type === "circle" || o.type === "bouncy") {
           ctx.beginPath(); ctx.arc(o.x, y, o.r, 0, Math.PI * 2);
           ctx.fillStyle = o.type === "bouncy" ? "rgba(255,120,90,.92)" : "rgba(238,184,100,.86)"; ctx.fill();
+        } else if (o.type === "diamond") {
+          ctx.save(); ctx.translate(o.x, y); ctx.rotate(o.angle || Math.PI / 4);
+          ctx.fillStyle = "rgba(120,180,205,.9)"; ctx.fillRect(-o.w / 2, -o.h / 2, o.w, o.h);
+          ctx.restore();
         } else if (o.type === "triangle") {
           ctx.beginPath(); ctx.moveTo(o.x, y - o.h / 2); ctx.lineTo(o.x + o.w / 2, y + o.h / 2); ctx.lineTo(o.x - o.w / 2, y + o.h / 2); ctx.closePath();
           ctx.fillStyle = "rgba(255,150,100,.88)"; ctx.fill();
@@ -722,6 +756,6 @@
     desc: "把 3–10 张祭典地图拼成一条长赛道，选 3–16 颗棋子从旋转环中起跑。球球数值完全相同，最快抵达最下层者胜。",
     emblem: '<span class="race-card-emblem"><img src="img/ball/icon-5.png" alt="祭典竞速"></span>',
     mount,
-    cardStat() { return "26 张地图 · 最多 16 球"; }
+    cardStat() { return "30 张地图 · 最多 16 球"; }
   };
 })(window);

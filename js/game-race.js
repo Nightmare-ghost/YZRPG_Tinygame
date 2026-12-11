@@ -85,8 +85,11 @@
         '</div>' +
         '<div class="race-play" id="race-play" hidden>' +
           '<div class="race-hud"><span>赛程 <b id="race-time">0.00s</b></span><span>到达 <b id="race-done">0 / 0</b></span><span id="race-map-label">起点</span></div>' +
-          '<div class="race-stage" id="race-stage"><canvas id="race-canvas" aria-label="祭典竞速多地图赛道"></canvas>' +
-            '<div class="race-overlay" id="race-overlay" hidden></div></div>' +
+          '<div class="race-run">' +
+            '<div class="race-stage" id="race-stage"><canvas id="race-canvas" aria-label="祭典竞速多地图赛道"></canvas>' +
+              '<div class="race-overlay" id="race-overlay" hidden></div></div>' +
+            '<aside class="race-rank"><div class="race-rank-head"><h3>名次</h3><span>实时</span></div><div class="race-rank-list" id="race-rank-list"></div></aside>' +
+          '</div>' +
           '<div class="race-play-tools"><button class="race-btn primary" id="race-start" type="button">开始</button>' +
             '<button class="race-btn" id="race-back" type="button">返回选图</button></div>' +
         '</div>' +
@@ -106,6 +109,7 @@
     const timeEl = root.querySelector("#race-time");
     const doneEl = root.querySelector("#race-done");
     const mapLabelEl = root.querySelector("#race-map-label");
+    const rankEl = root.querySelector("#race-rank-list");
 
     function randomSetupTrack() {
       state.setupTrack = MAPS[Math.floor(Math.random() * MAPS.length)].track;
@@ -125,8 +129,8 @@
           const gapW = (mode === 0 ? 98 : 84) + (mi % 4) * 5;
           const gap = Math.max(gapW / 2 + 10, Math.min(W - gapW / 2 - 10, gaps[(mi * 3 + r * 2 + (mode === 4 ? 1 : 0)) % 5] * W + ((mi % 3) - 1) * 8));
           const leftW = gap - gapW / 2, rightX = gap + gapW / 2;
-          if (leftW > 14) add({ type: "rect", x: leftW / 2, y, w: leftW, h: 14 + (mi % 3) * 2, gapX: gap, gapHalf: gapW / 2 });
-          if (W - rightX > 14) add({ type: "rect", x: (rightX + W) / 2, y, w: W - rightX, h: 14 + (mi % 3) * 2, gapX: gap, gapHalf: gapW / 2 });
+          if (leftW > 14) add({ type: "rect", x: leftW / 2, y, w: leftW, h: 14 + (mi % 3) * 2, gapX: gap, gapHalf: gapW / 2, angle: (r % 2 ? -.07 : .07) * (1 + mi % 2) });
+          if (W - rightX > 14) add({ type: "rect", x: (rightX + W) / 2, y, w: W - rightX, h: 14 + (mi % 3) * 2, gapX: gap, gapHalf: gapW / 2, angle: (r % 2 ? -.07 : .07) * (1 + mi % 2) });
           const sideX = (r + mi) % 2 ? W - 52 : 52;
           if (Math.abs(sideX - gap) > gapW / 2 + 38) {
             const k = (r + mi) % 4;
@@ -134,6 +138,7 @@
             else if (k === 1) add({ type: "rect", x: sideX, y: y - 22, w: 40, h: 16, baseX: sideX, move: { range: 6, speed: 1.2, phase: r } });
             else if (k === 2) add({ type: "reset", x: sideX, y: y - 22, w: 34, h: 24 });
           }
+        if ((r + mi) % 4 === 0) add({ type: "boost", x: (r + mi) % 2 ? W - 58 : 58, y: y + 34, w: 30, h: 24 });
         }
       } else if (mode === 1) {
         // 双缺口闸门
@@ -141,7 +146,7 @@
           const y = base + 108 + r * 104;
           const g1 = W * (0.27 + ((mi + r) % 3) * .03), g2 = W * (0.70 + ((mi + r) % 2) * .03), gw = 70;
           const blocks = [[0, g1 - gw / 2], [g1 + gw / 2, g2 - gw / 2], [g2 + gw / 2, W]];
-          for (const [a, b] of blocks) if (b - a > 14) add({ type: "rect", x: (a + b) / 2, y, w: b - a, h: 13, gapX: (a === 0 ? g1 : (b === W ? g2 : g1)), gapHalf: gw / 2 });
+          for (const [a, b] of blocks) if (b - a > 14) add({ type: "rect", x: (a + b) / 2, y, w: b - a, h: 13, gapX: (a === 0 ? g1 : (b === W ? g2 : g1)), gapHalf: gw / 2, angle: (r % 2 ? -.055 : .055) });
           // 缺口中心不放障碍，保证双缺口可通行
         }
       } else if (mode === 2) {
@@ -149,7 +154,7 @@
         for (let r = 0; r < m.rows; r++) {
           const y = base + 108 + r * 104, left = (r + mi) % 2 === 0;
           const x0 = left ? 0 : W * .38, x1 = left ? W * .62 : W;
-          add({ type: "rect", x: (x0 + x1) / 2, y, w: x1 - x0, h: 15, gapX: left ? x1 : x0, gapHalf: 42 });
+          add({ type: "rect", x: (x0 + x1) / 2, y, w: x1 - x0, h: 15, gapX: left ? x1 : x0, gapHalf: 42, angle: left ? .08 : -.08 });
           add({ type: "triangle", x: left ? x1 - 10 : x0 + 10, y: y - 18, w: 28, h: 24, dir: left ? 1 : -1 });
           add({ type: "circle", x: left ? W - 56 : 56, y: y + 54, r: m.peg });
         }
@@ -163,6 +168,7 @@
           }
         }
       }
+      for (let r = 0; r < m.rows; r += 2) add({ type: "boost", x: (r + mi) % 2 ? W - 50 : 50, y: base + 148 + r * 104, w: 26, h: 20 });
       add({ type: "circle", x: 68, y: base + SEG_H - 52, r: 22 });
       add({ type: "circle", x: W - 68, y: base + SEG_H - 52, r: 22 });
       return out;
@@ -171,6 +177,7 @@
     function blockedAt(x, y, obstacles) {
       const r = 16;
       for (const o of obstacles) {
+        if (o.type === "boost") continue;
         if (o.type === "circle") { if (Math.hypot(x - o.x, y - o.y) < r + o.r) return true; }
         else if (o.type === "reset") { if (Math.abs(x - o.x) < r + o.w / 2 && Math.abs(y - o.y) < r + o.h / 2) return true; }
         else {
@@ -210,12 +217,12 @@
       c.fillStyle = g; c.fillRect(0, 0, cv.width, cv.height);
       for (const o of mapObstacles(mi, 0)) {
         const y = o.y * sy;
-        c.fillStyle = o.type === "reset" ? "#b26cff" : o.type === "triangle" ? "#ff9e6a" : m.accent;
+        c.fillStyle = o.type === "reset" ? "#b26cff" : o.type === "boost" ? "#56dff0" : o.type === "triangle" ? "#ff9e6a" : m.accent;
         c.strokeStyle = "rgba(255,245,210,.75)"; c.lineWidth = 1;
         if (o.type === "circle") { c.beginPath(); c.arc(o.x * sx, y, o.r * sx, 0, Math.PI * 2); c.fill(); c.stroke(); }
         else if (o.type === "triangle") {
           c.beginPath(); c.moveTo(o.x * sx, y - o.h * sy * .5); c.lineTo(o.x * sx + o.w * sx * .5, y + o.h * sy * .5); c.lineTo(o.x * sx - o.w * sx * .5, y + o.h * sy * .5); c.closePath(); c.fill(); c.stroke();
-        } else { c.fillRect((o.x - o.w / 2) * sx, y - o.h * sy / 2, o.w * sx, o.h * sy); c.strokeRect((o.x - o.w / 2) * sx, y - o.h * sy / 2, o.w * sx, o.h * sy); }
+        } else { c.save(); c.translate(o.x * sx, y); c.rotate(o.angle || 0); c.fillRect(-o.w * sx / 2, -o.h * sy / 2, o.w * sx, o.h * sy); c.strokeRect(-o.w * sx / 2, -o.h * sy / 2, o.w * sx, o.h * sy); c.restore(); }
       }
     }
 
@@ -378,11 +385,18 @@
       for (const b of state.balls) {
         if (b.finished) continue;
         b.resetFlash = Math.max(0, (b.resetFlash || 0) - dt);
-        b.vy += (520 + Math.max(0, t - 6) * 160) * dt;
+        b.slowZone = Math.max(0, (b.slowZone || 0) - dt);
+        b.vy += (520 + Math.max(0, t - 6) * 160) * (b.slowZone > 0 ? .42 : 1) * dt;
         b.x += b.vx * dt; b.y += b.vy * dt;
         if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * .7; }
         if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx) * .7; }
         for (const o of state.pegs) {
+          if (o.type === "boost") {
+            if (Math.abs(b.x - o.x) < b.r + o.w / 2 && Math.abs(b.y - o.y) < b.r + o.h / 2) {
+              b.vy = Math.min(900, b.vy + 190); b.vx += (Math.random() - .5) * 90; b.boostFlash = .35;
+            }
+            continue;
+          }
           if (o.type === "reset") {
             if (Math.abs(b.x - o.x) < b.r + o.w / 2 && Math.abs(b.y - o.y) < b.r + o.h / 2 && !b.resetFlash) {
               resetBall(b, o.map);
@@ -418,7 +432,8 @@
                 // 平台顶面：向最近的缺口横向导流，避免球在横梁上反复弹跳
                 const toward = o.gapX > b.x ? 1 : -1;
                 b.vx = toward * Math.max(160, Math.abs(b.vx) * 1.1);
-                b.vy = 90;
+                b.vy = 90; b.slowZone = .9;
+                if (o.angle) b.vx += Math.sin(o.angle) * 120;
               } else {
                 b.vy = dir * Math.max(100, Math.abs(b.vy) * .55);
               }
@@ -459,14 +474,30 @@
       }
       timeEl.textContent = fmtT(state.elapsed);
       doneEl.textContent = state.finishOrder.length + " / " + state.balls.length;
-      if (state.winner && !state.over && state.elapsed - state.winner.time > 2500) {
+      updateRank();
+      if (state.finishOrder.length === state.balls.length && !state.over) endRace();
+      // 极少数物理死角兜底，但正常比赛必须等最后一名到达
+      if (state.elapsed > 120000 && !state.over) {
         for (const b of state.balls) if (!b.finished) finishBall(b);
         endRace();
       }
-      if (state.elapsed > 45000 && !state.over) {
-        for (const b of state.balls) if (!b.finished) finishBall(b);
-        endRace();
-      }
+    }
+
+    function updateRank() {
+      if (!rankEl) return;
+      const sorted = state.balls.slice().sort((a, b) => {
+        if (a.finished && b.finished) return a.rank - b.rank;
+        if (a.finished) return -1;
+        if (b.finished) return 1;
+        return b.y - a.y;
+      });
+      rankEl.innerHTML = sorted.map((b, i) => {
+        const status = b.finished ? fmtT(b.time) : Math.min(99, Math.floor(Math.max(0, b.y) / SEG_H) + 1) + " 图";
+        return '<div class="race-rank-row' + (b.finished && b.rank === 1 ? " winner" : "") + '">' +
+          '<b>' + (b.finished ? b.rank : i + 1) + '</b><img src="' + (b.p.head || "") + '" alt="">' +
+          '<span title="' + util.escapeHtml(b.p.displayName || b.p.name) + '">' + util.escapeHtml((b.p.displayName || b.p.name || "").replace(/[（(].*$/, "")) + '</span>' +
+          '<em>' + status + '</em></div>';
+      }).join("");
     }
 
     function resetBall(b, mapIndex) {
@@ -547,11 +578,19 @@
           ctx.fillStyle = "rgba(177,101,255,.9)"; ctx.fill();
           ctx.fillStyle = "#3a175d"; ctx.font = "700 16px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("↺", o.x, y + 1);
           ctx.textBaseline = "alphabetic";
-        } else {
-          ctx.fillStyle = o.move ? "rgba(255,214,120,.9)" : "rgba(215,155,80,.9)";
+        } else if (o.type === "boost") {
+          ctx.fillStyle = "rgba(100,230,255,.9)";
           ctx.fillRect(o.x - o.w / 2, y - o.h / 2, o.w, o.h);
+          ctx.fillStyle = "#155d72"; ctx.font = "700 12px sans-serif"; ctx.textAlign = "center"; ctx.fillText("➤", o.x, y + 4);
+        } else {
+          ctx.save(); ctx.translate(o.x, y); ctx.rotate(o.angle || 0);
+          ctx.fillStyle = o.move ? "rgba(255,214,120,.95)" : "rgba(205,142,68,.95)";
+          ctx.fillRect(-o.w / 2, -o.h / 2, o.w, o.h);
+          ctx.restore();
         }
-        ctx.strokeStyle = o.type === "reset" ? "rgba(244,207,255,.9)" : "rgba(255,247,215,.85)"; ctx.lineWidth = 2; ctx.stroke();
+        if (o.type !== "rect" && o.type !== "boost") {
+          ctx.strokeStyle = o.type === "reset" ? "rgba(244,207,255,.9)" : "rgba(255,247,215,.85)"; ctx.lineWidth = 2; ctx.stroke();
+        }
         ctx.restore();
       }
       if (state.phase === "ring") drawRing();

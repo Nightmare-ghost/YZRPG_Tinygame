@@ -163,7 +163,7 @@
         for (let r = 0; r < m.rows; r++) {
           const y = base + 108 + r * 104;
           for (const x of [62, 152, 328, 418]) add({ type: "circle", x, y: y + (r % 2 ? 22 : 0), r: m.peg });
-          if (r % 2 === 0) add({ type: "rect", x: W / 2, y, w: 86, h: 14, gapX: r % 4 === 0 ? W / 2 - 68 : W / 2 + 68, gapHalf: 34 });
+          if (r % 2 === 0) add({ type: "rect", x: W / 2, y, w: 86, h: 14, gapX: r % 4 === 0 ? W / 2 - 68 : W / 2 + 68, gapHalf: 34, angle: r % 4 === 0 ? .07 : -.07 });
         }
       }
       // 每张图只保留一个加速垫，位置在初段可被踩到

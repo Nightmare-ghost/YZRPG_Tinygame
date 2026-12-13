@@ -504,6 +504,7 @@
     });
     $$("#opt-ai button").forEach(b => b.classList.toggle("active", b.dataset.value === data.ai));
     $$("#opt-pieces button").forEach(b => b.classList.toggle("active", b.dataset.value === data.pieces));
+    $$("#opt-font button").forEach(b => b.classList.toggle("active", b.dataset.value === data.font));
     refreshAudioButtons();
   }
 
@@ -702,6 +703,11 @@
       syncSettingsUI();
       audio.sfx("click");
       if (currentHandle && typeof currentHandle.applySettings === "function") currentHandle.applySettings();
+    }));
+    $$("#opt-font button").forEach(b => b.addEventListener("click", () => {
+      settings.set("font", b.dataset.value);
+      syncSettingsUI();
+      audio.sfx("click");
     }));
     $("#opt-reset").addEventListener("click", resetRecords);
 

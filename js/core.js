@@ -94,7 +94,8 @@
     sfx: true,
     motion: true,
     ai: "normal",
-    pieces: "art"
+    pieces: "art",
+    font: "default"
   };
   const settings = {
     data: Object.assign({}, defaults),
@@ -104,6 +105,7 @@
       this.data = Object.assign({}, defaults, saved && typeof saved === "object" ? saved : {});
       if (!["easy", "normal", "hard"].includes(this.data.ai)) this.data.ai = "normal";
       if (!["art", "glyph"].includes(this.data.pieces)) this.data.pieces = "art";
+      if (!["default", "normal"].includes(this.data.font)) this.data.font = "default";
       this.apply();
       return this.data;
     },
@@ -121,9 +123,28 @@
       const root = document.documentElement;
       root.dataset.motion = this.data.motion ? "on" : "off";
       root.dataset.pieces = this.data.pieces;
+      root.dataset.font = this.data.font || "default";
     },
     on(fn) { this.listeners.push(fn); return () => { this.listeners = this.listeners.filter(f => f !== fn); }; }
   };
+
+  /* 普通字体开关：同时接管 CSS 与 Canvas 字体，避免只切换一半 */
+  if (typeof CanvasRenderingContext2D !== "undefined") {
+    const fontDesc = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, "font");
+    if (fontDesc && fontDesc.set) {
+      Object.defineProperty(CanvasRenderingContext2D.prototype, "font", {
+        configurable: true,
+        enumerable: fontDesc.enumerable,
+        get() { return fontDesc.get.call(this); },
+        set(value) {
+          if (document.documentElement.dataset.font === "normal") {
+            value = String(value).replace(/Huayang/g, '"Microsoft YaHei","PingFang SC"');
+          }
+          fontDesc.set.call(this, value);
+        }
+      });
+    }
+  }
 
   /* ---------------- 提示 ---------------- */
   let toastTimer = 0;
